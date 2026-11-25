@@ -4,6 +4,7 @@
 
 - [FM完整ID/OOD评测、Spheroid入口与验收步骤](FM_evaluation/README.md)
 - [7B 四组 CLS 续训、训练配置及配方依据](BioDINO_7B/README.md)
+- [Fig. 4 复刻：TrypTag / QPI / EmbryoNet，换成你们的冻结 7B（先读使用说明）](BioDINO_7B_Fig4/COLLABORATOR_GUIDE.md)
 - [补传评测数据及实时上传状态](https://huggingface.co/datasets/annyorange/4tb/tree/main/dataset_transfer_fm_id_ood_supplement_20261102)
 - [已有CTC、RxRx1等数据](https://huggingface.co/datasets/annyorange/4tb/tree/main/dataset_transfer_formal_v3_remaining_20260920)
 
