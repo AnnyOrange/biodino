@@ -31,7 +31,8 @@ import paths  # noqa: E402
 
 SPECIES = ('medaka', 'stickleback')
 MODES = ('frozen', 'lora', 'full', 'frozen_attn', 'frozen_meanfilm', 'frozen_attn_reg',
-         'hplus_frozen_attn', 'hplus_frozen_meanfilm', 'biodino7b_frozen_attn_reg')
+         'hplus_frozen_attn', 'hplus_frozen_meanfilm', 'biodino7b_frozen_attn_reg',
+         'biodino7b_frozen_meanfilm')
 SEEDS = (17, 23, 42)
 # DefaultConfig 'logic.transactions' for both species; ids follow the config class list
 # NORMAL 0, NODAL 1, BOOM 2, UNKNOWN 3 (no severities), which is also the output order.

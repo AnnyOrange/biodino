@@ -226,6 +226,8 @@ TOKEN_MODES = {
     'hplus_frozen_meanfilm': ('hplus_hr_22447', 'mean', 3e-4, .1, .05),
     # Collaborator main experiment: frozen_attn_reg head and hyperparameters, 7B backbone.
     'biodino7b_frozen_attn_reg': ('biodino7b', 'attn', 1e-4, .3, .1),
+    # Label-budget supplement (2026-11-27): frozen_meanfilm head and hyperparameters, 7B backbone.
+    'biodino7b_frozen_meanfilm': ('biodino7b', 'mean', 3e-4, .1, .05),
 }
 
 

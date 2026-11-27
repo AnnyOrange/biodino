@@ -214,3 +214,7 @@ python score_v2.py            # 读 $EMBRYONET_WORK/results 与本包 reference/
 - `score_v2.py`：打分代码与常量不变；结果可从多个目录读取（默认你们的 `results/` 再加本包 `reference/results`），manifest 可读 `.json.gz`。
 - `prepare_v2.py`、`archives.py`：只改路径（`archives.py` 另加 `--verify`）。
 - 用 `diff reference/original_code/<file> code/<file>` 可以看全部改动。
+
+## 补充：标签预算（label efficiency）
+
+主实验之外，按训练胚胎比例（5/10/25/50/75/100%）的学习曲线见 **`LABEL_BUDGET.md`**（脚本 `code/run_lowdata.py`、`code/score_lowdata.py`、`code/stats_lowdata.py`；新增模式 `biodino7b_frozen_meanfilm`；我们 BioPano-L 的参考结果在 `reference_label_budget/biopano_l/`）。

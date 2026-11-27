@@ -22,7 +22,7 @@ Packaged 2026-11-24. Purpose: rerun our three Fig. 4 out-of-distribution / scien
 | **Backbone** | Frozen | Frozen | Frozen (runs online each epoch) |
 | **What is trained** | MIL readout head (≤256 cells per construct) | Depth-3 decision tree + logistic regression | Time-conditioned attention-pooling head (`frozen_attn_reg`) |
 | **Model selection** | 40-config grid, selected on Dev; Cal sets thresholds | No selection (fixed C=1, depth 3) | Validation set selects the epoch, then 3 seeds (17/23/42) |
-| **Main metrics** | Overall coverage / precision / recall; node macro-AP; whole-record acceptance–coverage; label budget | Macro-F1 (CCy, LC); LC label-budget curve (20 draws) | Accuracy / macro-F (8view/track; early / late frames) |
+| **Main metrics** | Overall coverage / precision / recall; node macro-AP; whole-record acceptance–coverage; label budget | Macro-F1 (CCy, LC); LC label-budget curve (20 draws) | Accuracy / macro-F (8view/track; early / late frames); medaka label budget 5–100 % (supplement, `embryonet/LABEL_BUDGET.md`) |
 | **BioPano-L reference** | 98.8% / 90.9% / 74.3%; node AP 0.673 | LC linear 0.969; LC 5% labels 0.912 ± 0.010; CCy linear 0.640 | Medaka 0.878 ± 0.036 / 0.799; stickleback 0.906 / 0.854 |
 | **Baseline in the same table** | — (no external FM baseline) | Four MorphoGenie VAEs (features shipped) | Official EmbryoNet (predictions shipped) |
 | **Estimated 7B compute** | Heaviest: ~2.8 M cells × 3 forward passes, plus downloading 3 TB | Small: ~8.7k main images (+ ~59k supplementary) | Medium-heavy: online forward every epoch, ~25 H100 GPU-hours (estimate) |
