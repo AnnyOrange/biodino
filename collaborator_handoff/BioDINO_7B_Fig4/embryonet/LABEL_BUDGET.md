@@ -40,7 +40,18 @@ python stats_lowdata.py --work $EMBRYONET_WORK     # lowdata_stats.csv、LOWDATA
 
 ## 4. 参考结果（我们的 BioPano-L）
 
-`reference_label_budget/biopano_l/`：`LOWDATA_SUMMARY.md`、`LOWDATA_STATS.md`、`lowdata_long.csv`、`lowdata_stats.csv`，目前含 5/10/25/100%。**50% 与 75% 正在我们 suxin 上补跑，完成后更新到本目录。**
+`reference_label_budget/biopano_l/`：`LOWDATA_SUMMARY.md`、`LOWDATA_STATS.md`、`lowdata_long.csv`、`lowdata_stats.csv`，含全部 6 档（5/10/25/50/75/100%，2026-11-30 补齐 50% 与 75%）。
+
+我们 BioPano-L 的青鳉 8view/track 准确率（10 次抽样均值；100% 为 3 次；官方模型用全部数据为 0.781）：
+
+| 训练胚胎 | frozen_attn_reg | frozen_meanfilm |
+|---|---|---|
+| 5% | 0.586 | 0.619 |
+| 10% | 0.632 | 0.641 |
+| 25% | 0.686 | 0.687 |
+| 50% | 0.764 | 0.720 |
+| 75% | 0.801 | 0.781 |
+| 100% | 0.814 | 0.768 |
 
 ## 5. 请回传
 
