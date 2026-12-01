@@ -50,8 +50,7 @@ Run steps 1–3 with the BioPano-L checkpoint and compare with `reference/`. Wit
 | BioPano-L, 10 seeds (mean ± s.d.) | 99.2 ± 0.2% | 89.7 ± 0.3% | 75.2 ± 1.4% | 0.673 ± 0.011 |
 | BioPano-L, 10-seed ensemble | 99.5% | 90.3% | 80.4% | 0.725 |
 
-Per-seed values: `reference/seed*_overall.json`; per-localisation AUROC/AP with 95% CIs: `reference/per_localisation_test.csv`;
-overall metrics per seed with raw counts: `reference/overall_metrics_by_seed.csv`.
+Per-seed values: `reference/seed*_overall.json` (plus `ens10_overall.json`, `seed0_bootstrap.json`); how the input recipe was chosen: `reference/RECIPE_*.md`.
 A single seed is not a reliable check for whole-record (Complete) delivery — it varied between 0% and 18% coverage across our seeds; compare the overall metrics.
 
 ## Please send back
