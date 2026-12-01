@@ -107,6 +107,19 @@ python collaborator_handoff/FM_evaluation/tools/prepare_existing_parquet.py \
 
 这一步逐文件验证48个parquet的SHA256，生成当前安装器需要的PCam/NCT两个ZIP，不改变数据和划分。24个已有原始归档按tools/existing_hf/HF_REUSE_ARCHIVES.csv下载并校验；旧HF目录里的历史划分不要覆盖当前冻结清单。
 
+
+## BBBC005 细胞计数标签修订
+
+旧加载器会误读 C 行孔位。按发布方的文件命名，`C02_C5_F7` 的细胞数为 5。维持原分组划分，含 7,675 张训练图和 1,925 张测试图。各模型使用修订后的标签重新拟合 Ridge 并评分。
+
+单项复跑时，从本修订生成一个新 workspace，复用已安装的 benchmark 数据。进入容器并用第 2 节的 `configure` 绑定同一个 EMA checkpoint 和训练配置后，从仓库根目录运行：
+
+```bash
+UNIFIED_PAPER_PYTHON="$(command -v python)" python scripts/run_unified_paper_global.py --model biodino_7b --dataset bbbc005
+```
+
+交付 `component_result.json`、`sample_manifest.json` 和 `test_predictions.npz`。结果的 `split_sha256` 应为 `393b3cad45489020224e5c8567c7d6f0cc0c54e82d449f8ac7ae34e8b3a3cfb1`。这次复跑使用新 workspace 生成的特征和标签。
+
 ## 选点与保留状态
 
 按项目当前安排仅使用完整FM ID的test成绩选优，OOD完整评测单独报告、不参与选点，task内再task间等权汇总，结果明确记录为test选优。混合指标的方向、归一化及聚合配置尚未交付，不能直接对MAE、AUROC等原始值平均。本工具输出完整逐项结果，不宣称已经实现统一选点总分。完整评测和恢复核验前保留候选；选定后保留可继续训练的完整DCP、optimizer及EMA，不只保留推理权重。

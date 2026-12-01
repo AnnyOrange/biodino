@@ -5,7 +5,7 @@
     "train": 7675,
     "test": 1925
   },
-  "membership_sha256": "3837f81de6b3efd13b26dc058df4a5bc1fd4b0c22dbcf0d7a9acf40b3b9f687d",
+  "membership_sha256": "11b1aaa6d6dcc047a96d01989dd7689baaebcc950e2ed93479c63232eaf403f9",
   "canonical_source_files": {
     "/mnt/huawei_deepcad/benchmark/Regression/BBBC005/extracted/BBBC005_v1_images/SIMCEPImages_A01_C1_F1_s01_w1.TIF": "a5fb19819a1a3727f4b35023fecbbfb03635b5033c57b8f760261c8518de56e1",
     "/mnt/huawei_deepcad/benchmark/Regression/BBBC005/extracted/BBBC005_v1_images/SIMCEPImages_A01_C1_F1_s02_w1.TIF": "b0f5924c86e635de5cfd92034163147766c4d5db4bcab866a88cd44ab6cbe82e",

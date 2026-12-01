@@ -279,13 +279,13 @@ class BBBC013RegressionDataset(Dataset):
 
 class BBBC005RegressionDataset(Dataset):
     """BBBC005 synthetic cell-count regression. Cell count is encoded in the filename as
-    `_C<n>_` (e.g. SIMCEPImages_A01_C10_F1_s01_w1.TIF -> 10). Uses the w1 (cell-body) channel."""
+    `_C<n>_F<blur>_` (e.g. SIMCEPImages_C02_C5_F7_s01_w1.TIF -> 5). Uses the w1 (cell-body) channel."""
 
     def __init__(self, root: str | Path, channel: str = "w1", max_samples: int | None = None):
         self.root = Path(root)
         samples = []
         for p in sorted(self.root.glob(f"*_{channel}.TIF")):
-            m = re.search(r"_C(\d+)_", p.name)
+            m = re.search(r"_C(\d+)_F\d+_", p.name)
             if m:
                 samples.append(RegressionSample(p, float(int(m.group(1)))))
         if max_samples:

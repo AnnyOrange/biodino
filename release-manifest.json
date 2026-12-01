@@ -550,8 +550,8 @@
     },
     {
       "path": "dinov3/eval/bio_frozen_eval/datasets.py",
-      "bytes": 24744,
-      "sha256": "0b7785195f717a65fa9e137561cf7e302fd28d09581b5accc8d4d9418453daca"
+      "bytes": 24755,
+      "sha256": "a4a7f981ec8269414ac0b556c61d0ffbe4269db58e95ea2b4512b8f8492ccccb"
     },
     {
       "path": "dinov3/eval/bio_frozen_eval/encoder.py",
