@@ -1,5 +1,10 @@
 # TrypTag (*T. brucei* protein localisation): BioDINO-7B replication
 
+> **Recommended path (2026-12): use `../tryptag_g4i3/`.** It runs the same experiment on a pre-cropped Hugging Face dataset
+> (https://huggingface.co/datasets/annyorange/TrypTag-BioPano-G4I3, no 3 TB download) with the input recipe we finally selected
+> (G4_I3_IMG: 256-px native crops, 16-bit, absolute mNG window) and reports 10 seeds. This folder documents the earlier round-1 protocol.
+
+
 The goal is to rerun our Fig. 4 TrypTag main result with **your frozen 7B backbone**. Data, gene splits, cell sampling, readout head, model-selection rule and evaluation code are all locked; **only the backbone changes**. We use the same pipeline for our BioPano-L; its results are in `reference/`.
 
 ## What the experiment does

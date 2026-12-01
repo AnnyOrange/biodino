@@ -30,6 +30,10 @@ Packaged 2026-11-24. Purpose: rerun our three Fig. 4 out-of-distribution / scien
 
 All compute estimates are rough figures from our ViT-L runs and have not been measured on a 7B.
 
+**TrypTag update (2026-12):** the recommended TrypTag route is now `tryptag_g4i3/` — a pre-cropped public Hugging Face dataset
+(https://huggingface.co/datasets/annyorange/TrypTag-BioPano-G4I3, 766 GB, CC BY 4.0) with the final input recipe (G4_I3_IMG), 10 seeds and
+reference results. It replaces the 3 TB Zenodo download described in `tryptag/` (kept as the record of the round-1 protocol).
+
 ## Checks already done on our side
 
 - **TrypTag**: the packaged code passes the input check on our data (40/40 fields identical); pack → train → Dev selection ran end to end on a 24-plate subset; the overall-metrics script reproduces our Fig. 4c numbers exactly.

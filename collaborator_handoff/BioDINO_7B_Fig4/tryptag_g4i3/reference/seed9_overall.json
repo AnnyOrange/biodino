@@ -1,0 +1,34 @@
+{
+ "units": "primary",
+ "N": 1558,
+ "genes": 1558,
+ "coverage": 0.9948652118100129,
+ "precision": 0.9023136246786633,
+ "recall": 0.758281325012002,
+ "unjudgeable": 1544,
+ "precision_if_unjudgeable_wrong": 0.6261645193260654,
+ "node_macro_ap": 0.6924658780321449,
+ "n_ap_nodes": 30,
+ "rec_lw": {
+  "N": 1558,
+  "M": 94,
+  "C": 82,
+  "acceptance": 0.8723404255319149,
+  "acceptance_lower95": 0.8013823663571853,
+  "coverage": 0.06033376123234917,
+  "top1_exact_all": 0.4743260590500642,
+  "decoder": "product",
+  "conf": "pmax"
+ },
+ "rec_loc": {
+  "N": 1558,
+  "M": 263,
+  "C": 233,
+  "acceptance": 0.8859315589353612,
+  "acceptance_lower95": 0.8484724665281625,
+  "coverage": 0.168806161745828,
+  "top1_exact_all": 0.5917843388960206,
+  "decoder": "product",
+  "conf": "pmax"
+ }
+}
