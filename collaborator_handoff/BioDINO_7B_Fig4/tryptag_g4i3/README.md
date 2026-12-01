@@ -25,7 +25,7 @@ Use this folder for the 7B run. The older folder remains as the record of the ro
 1. **`student.fp8_enabled: false` in the backbone config.** `code/encode_cells.py` refuses to run otherwise (an earlier 7B evaluation was void because fp8 was left on).
 2. Do not change the crop, intensity transform, normalisation, cell selection, splits, readout head or thresholds.
    Model choices on **Dev only**, thresholds on **Cal only**, **Test scored once per trained model**; report mean ± s.d. over seeds 0–9.
-3. Run the pipeline once with BioPano-L and compare with `reference/` before the 7B run (see "Check first").
+3. `reference/` holds our BioPano-L numbers for comparison only; you do not need to run BioPano-L.
 
 ## Steps (details in the dataset README)
 
@@ -41,9 +41,9 @@ GPUFLAG="" bash code/run_protocol.sh
 ```
 The dataset's `code/` is identical to this folder's `code/`.
 
-## Check first (recommended)
+## Reference numbers (for comparison only)
 
-Run steps 1–3 with the BioPano-L checkpoint and compare with `reference/`. With the 10 seeds, expect (Test, N = 1,558 genes):
+Our BioPano-L results with this recipe (Test, N = 1,558 genes); you do not need to run BioPano-L. Compare your 7B result with them (same protocol, 10 seeds):
 
 | | Coverage | Precision | Recall | Node macro-AP |
 |---|---:|---:|---:|---:|
