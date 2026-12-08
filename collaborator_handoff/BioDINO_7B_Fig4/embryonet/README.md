@@ -217,4 +217,4 @@ python score_v2.py            # 读 $EMBRYONET_WORK/results 与本包 reference/
 
 ## 补充：标签预算（label efficiency）
 
-主实验之外，按训练胚胎比例（5/10/25/50/75/100%）的学习曲线见 **`LABEL_BUDGET.md`**（脚本 `code/run_lowdata.py`、`code/score_lowdata.py`、`code/stats_lowdata.py`；新增模式 `biodino7b_frozen_meanfilm`；我们 BioPano-L 的参考结果在 `reference_label_budget/biopano_l/`）。
+**2026-12-08 起请用 `LABEL_BUDGET_611.md`**：按全部 611 个官方训练胚胎抽 25/50/75%、子集内选 epoch 后重训、100% 即主实验（脚本 `code/paper_budget_611.py`、`code/stats_611.py`；BioPano-L 参考结果 `reference_label_budget/biopano_l_611/`）。以下旧版仅作记录：主实验之外，按训练胚胎比例（5/10/25/50/75/100%）的学习曲线见 **`LABEL_BUDGET.md`**（脚本 `code/run_lowdata.py`、`code/score_lowdata.py`、`code/stats_lowdata.py`；新增模式 `biodino7b_frozen_meanfilm`；我们 BioPano-L 的参考结果在 `reference_label_budget/biopano_l/`）。
