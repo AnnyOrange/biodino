@@ -31,6 +31,7 @@ qpi/
     robustness_lc.py            LC 20 次配对抽样 + 2000 次 bootstrap
     plot_qpi_label_curves.py    CCy/LC 标签曲线图
     plot_lc_robustness.py       LC 20 次抽样曲线图
+    plot_lc_lda.py              LC 测试细胞的 LDA 投影与 silhouette（Fig. 4d，CPU，约 1 分钟）
     score_qpi_s20.py            补充：T-cells、Batches
     check_scoring_reproduces.py 在我们提供的 BioPanorama 特征上复算，确认评分环境（CPU）
     run_qpi_new_encoder.sh      一键串起提取→评分→稳健性→画图
@@ -148,6 +149,9 @@ $PY -u code/robustness_lc.py --include-biopanorama 2>&1 | tee qpi_outputs/logs/r
 $PY code/plot_qpi_label_curves.py
 $PY code/plot_lc_robustness.py
 
+# 4b) LC 的 LDA 投影（Fig. 4d；CPU；新编码器 vs MorphoGenie-LC）
+$PY code/plot_lc_lda.py
+
 # 5) 可选补充（需 TCells、Batches 特征）
 $PY -u code/score_qpi_s20.py --include-biopanorama 2>&1 | tee qpi_outputs/logs/score_s20.log
 ```
@@ -219,6 +223,8 @@ LC 汇总均值 70 项最大差 0.0003（5% 线性 BioPanorama 0.9113 对参考 
    embed_dim/n_blocks、fp8 检查结果、耗时、GPU、torch 版本）。如方便，也请发回 `.npz`（CCy+LC 约 100 MB 量级）。
 2. `qpi_outputs/all_scores.csv`、`all_scores.json`、`protocol.json`、两个 split JSON
 3. `qpi_outputs/lc_robustness/` 全部文件
+3b. `qpi_outputs/lc_lda/` 全部文件（`lda_metrics.json`、`lda_coordinates.csv`、`lc_lda.png/pdf/svg`），
+    以及 `data/features/BioDINO7B_to_LC.npz` 本身（我们用它核对 `lda_metrics.json` 里的 sha256，并统一重画 Fig. 4d）
 4. （可选）`qpi_outputs/s20/`
 5. 所有日志（`qpi_outputs/logs/*.log`）以及 `check_scoring_reproduces.py` 的输出
    （`check_scoring_reproduces.json`）、`verify_qpi_data.py` 的输出
@@ -238,6 +244,11 @@ LC 5% 标签、线性探针、20 次配对抽样：BioPanorama **0.9116 ± 0.009
 相对每次重采中最好的四者之一，bootstrap 95% 区间 0.0384–0.0888（以同一固定测试集为条件，
 不代表独立实验或病人层面的推断）。CCy 上 BioPanorama 不领先（见上表与 `reference/BioPanorama_reference_REPORT.md`）。
 补充实验参考值见 `reference/s20/all_results.csv`。
+
+LC 的 LDA 投影（`plot_lc_lda.py`，同一 70/30 划分，标准化与 LDA 只在 4,197 个训练细胞上拟合，
+在 1,800 个测试细胞的二维坐标上计算）：BioPanorama silhouette **0.590**、15-NN 准确率 0.965；
+MorphoGenie-LC silhouette **0.308**、15-NN 准确率 0.847（`python code/plot_lc_lda.py --new-encoder BioPanorama`
+可复现）。LDA 只做可视化与描述，不参与任何模型选择。
 
 ## 与我们原始脚本的差异（仅路径与编码器参数化）
 

@@ -21,6 +21,7 @@ done
 "$py" -u "$here/robustness_lc.py" ${QPI_EXTRA_FLAGS:-} 2>&1 | tee "$QPI_OUT_DIR/logs/robustness_lc.log"
 "$py" "$here/plot_qpi_label_curves.py"
 "$py" "$here/plot_lc_robustness.py"
+"$py" "$here/plot_lc_lda.py"
 case " ${QPI_TASKS:-CCy LC} " in *" TCells "*) case " ${QPI_TASKS:-} " in *" Batches "*)
   "$py" -u "$here/score_qpi_s20.py" ${QPI_EXTRA_FLAGS:-} 2>&1 | tee "$QPI_OUT_DIR/logs/score_s20.log";; esac;; esac
 echo "done: $QPI_OUT_DIR"
