@@ -223,8 +223,10 @@ LC 汇总均值 70 项最大差 0.0003（5% 线性 BioPanorama 0.9113 对参考 
    embed_dim/n_blocks、fp8 检查结果、耗时、GPU、torch 版本）。如方便，也请发回 `.npz`（CCy+LC 约 100 MB 量级）。
 2. `qpi_outputs/all_scores.csv`、`all_scores.json`、`protocol.json`、两个 split JSON
 3. `qpi_outputs/lc_robustness/` 全部文件
-3b. `qpi_outputs/lc_lda/` 全部文件（`lda_metrics.json`、`lda_coordinates.csv`、`lc_lda.png/pdf/svg`），
-    以及 `data/features/BioDINO7B_to_LC.npz` 本身（我们用它核对 `lda_metrics.json` 里的 sha256，并统一重画 Fig. 4d）
+3b. `qpi_outputs/lc_lda/lda_metrics.json` 和 `qpi_outputs/lc_lda/lda_coordinates.csv` 两个文本文件（Fig. 4d）。
+    **不需要传特征文件（.npz）或权重。** 若 CSV 也不便传出，只传其中 `encoder == BioDINO7B` 且 `split == test`
+    的 1,800 行（路径、细胞系、两个坐标）。我们据此重算 silhouette 与 `lda_metrics.json` 核对，并统一重画 Fig. 4d；
+    同时核对其中 MorphoGenie-LC 的 silhouette 0.308 / 15-NN 0.847 与我们的一致。
 4. （可选）`qpi_outputs/s20/`
 5. 所有日志（`qpi_outputs/logs/*.log`）以及 `check_scoring_reproduces.py` 的输出
    （`check_scoring_reproduces.json`）、`verify_qpi_data.py` 的输出
