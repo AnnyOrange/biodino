@@ -11,7 +11,7 @@ checkpoint：ld094 E4880，update 26383 的 EMA teacher，SHA256 `faf076b685a165
    - 回归：锁定 α（BBBC005 α=1；BBBC013 A/B/E/F/H 行 α=1000、C/D/G 行 α=10000；CoNIC 与 LIVECell α=1000）、CoNIC/LIVECell 的 α=10000，以及 kNN（k=20、T=0.07）。这些模型与划分都与 12 月 7 日相同，脚本会核对锁定 α 和 kNN 的 R² 与当时交付的数值一致。另含 Allen cell volume（登记的 α=1）。
    - 分类：主图的 12 个数据集（登记的探针）。
    - 语义分割：cellpose、livecell、monuseg、tissuenet 的 E20 seed0，只回传每张测试图的像素混淆计数（真值 × 预测，忽略标签 255），不回传掩膜。逐图计数加总可逐位复现登记的 mDice。
-3. **分类 kNN 与 few-shot（50 次抽样，用于箱线图）**：在上述 12 个分类数据集上，用与 FM11 完全相同的抽样做 kNN 与每类 1/5/10/20 样本的 few-shot。
+3. **分类 kNN 与 few-shot（20 次抽样，用于箱线图）**：在上述 12 个分类数据集上，用与 FM11 完全相同的抽样做 kNN 与每类 5/10/20 样本的 few-shot。分类器仍是原来的 sklearn 逻辑回归，没有改动。
 
 **传输量最小化**：回传总计不到 1 MB，只含预测类别/数值、逐图计数、分数与 SHA256 指纹。**不含图像、特征、掩膜或模型权重**；样本 ID、真值和分组也不回传，我们持有相同清单，用指纹核对顺序。
 
@@ -74,7 +74,7 @@ OPENBLAS_NUM_THREADS=8 OMP_NUM_THREADS=8 python scripts/export_biopano_fewshot_k
 ```
 
 - kNN：余弦相似度，k=20，按 softmax(相似度/0.07) 加权投票。
-- few-shot：每类 1/5/10/20 个训练样本，StandardScaler + LogisticRegression（`class_weight=balanced`、`max_iter=10000`），抽样 seed 0–49。第 s 次抽样用 numpy `default_rng(s)` 在每个类别内打乱，所以每次抽到的训练图与 FM11 完全相同；每次抽样的样本下标记录为 `support_sha256`，供我们核对。
+- few-shot：每类 5/10/20 个训练样本，StandardScaler + LogisticRegression（`class_weight=balanced`、`max_iter=10000`），抽样 seed 0–19（脚本默认值，无需额外参数）。第 s 次抽样用 numpy `default_rng(s)` 在每个类别内打乱，所以每次抽到的训练图与 FM11 完全相同；每次抽样的样本下标记录为 `support_sha256`，供我们核对。
 - 每完成一个数据集就写一次 `fewshot_knn.json`；中断后重跑即可。结束时打印的 `missing` 应为空列表。
 
 ## 回传
@@ -85,7 +85,7 @@ OPENBLAS_NUM_THREADS=8 OMP_NUM_THREADS=8 python scripts/export_biopano_fewshot_k
 |---|---|
 | `predictions/predictions.npz` | `cls__<数据集>__prediction`（12 个分类数据集）、`reg__allen-cell-volume__prediction`；`grid__<数据集>__ridge_locked`、`grid__<数据集>__knn`、`grid__<数据集>__y`（4 个回归数据集）、`grid__{conic-cell-count,livecell-cell-count}__ridge_alpha1e4`、`grid__bbbc013__outer_held_row`；`seg__<数据集>__confusion`（图数 × 类别 × 类别）与 `seg__<数据集>__sample_index` |
 | `predictions/receipt.json` | checkpoint 与脚本 SHA256、库版本；每个数据集的样本顺序、真值和分组的 SHA256；登记指标与由导出结果重算的同名指标；回归锁定 α、α=10000、kNN 的测试 R² 与 MAE |
-| `fewshot_knn/fewshot_knn.json` | 每个数据集的 kNN 分数，few-shot 每个 shot、每次抽样的 balanced accuracy 与 macro F1，以及顺序、标签和 `support_sha256` 指纹 |
+| `fewshot_knn/fewshot_knn.json` | 每个数据集的 kNN 分数，few-shot 每个 shot（5/10/20）、每次抽样（20 次）的 balanced accuracy 与 macro F1，以及顺序、标签和 `support_sha256` 指纹 |
 | `fewshot_knn/knn_predictions.npz` | 12 个数据集 kNN 的逐样本预测类别 |
 
 若任何一步报错或 `mismatch`、`missing` 非空，请连同终端输出一起发来。
@@ -95,4 +95,4 @@ OPENBLAS_NUM_THREADS=8 OMP_NUM_THREADS=8 python scripts/export_biopano_fewshot_k
 我们已用 GigaPath 的已有结果和特征运行两个脚本：
 
 - 第 1 步：12 个分类数据集与 Allen 由导出预测重算的指标与原记录逐位一致；4 个分割数据集由逐图计数重算的 mDice 与原记录一致（差异小于 1e-14）；回归锁定 α 与 kNN 的测试 R² 与 12 月 7 日跨模型表中的 GigaPath 数值一致。导出文件约 0.2 MB。
-- 第 3 步：seed 0–4 共 240 次 few-shot 抽样的 `support_sha256` 和分数与 FM11 few-shot 战役中 GigaPath 的原结果逐位一致。kNN 有 10 个数据集逐位一致，bbbc048-cellcycle 与 organamnist 相差不到 0.00005（原结果在 GPU 上计算，验证在 CPU 上，浮点运算顺序不同，个别近乎平票的样本结果翻转），不影响比较。
+- 第 3 步：seed 0–4、每类 5/10/20 样本共 180 次 few-shot 抽样的 `support_sha256` 和分数与 FM11 few-shot 战役中 GigaPath 的原结果逐位一致；FM11 的 seed 5–19 已由我们用同一脚本补算。kNN 有 10 个数据集逐位一致，bbbc048-cellcycle 与 organamnist 相差不到 0.00005（原结果在 GPU 上计算，验证在 CPU 上，浮点运算顺序不同，个别近乎平票的样本结果翻转），不影响比较。

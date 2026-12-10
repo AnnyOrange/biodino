@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Classification kNN and few-shot on cached frozen features, identical to the FM11 campaign
-(fewshot_knn_suxin_20261130 / fewshot_scores.py), with 50 support draws for box plots.
+(fewshot_knn_suxin_20261130 / fewshot_scores.py), with 20 support draws (seeds 0-19) for box plots.
 
 For each dataset: reads <results-root>/<model>/global/<dataset>/{train_features.npz,test_features.npz,
 sample_manifest.json} written by scripts/run_unified_paper_global.py. Datasets without an official test split
@@ -8,7 +8,7 @@ sample_manifest.json} written by scripts/run_unified_paper_global.py. Datasets w
 train/test rows are taken from sample_manifest.json in its order, exactly as the evaluation does.
 
 - kNN: cosine, k=20, softmax(similarity / 0.07) weighted vote (GPU float32 as in the campaign).
-- few-shot: per class 1/5/10/20 training examples, StandardScaler + LogisticRegression(class_weight=balanced,
+- few-shot: per class 5/10/20 training examples, StandardScaler + LogisticRegression(class_weight=balanced,
   max_iter=10000). Draw s uses numpy default_rng(s) to permute each class (classes in np.unique order), so the
   support images of draw s are the same for every encoder; support_sha256 records the chosen indices.
 
@@ -32,7 +32,7 @@ from sklearn.preprocessing import StandardScaler
 DATASETS = ('bbbc048-cellcycle', 'bloodmnist', 'breastmnist', 'chammi-cp-task1', 'chammi-hpa-task1',
             'chammi-hpa-task2', 'cyclops-protein-loc', 'midog25-atypical', 'organamnist', 'organcmnist',
             'pneumoniamnist', 'retinamnist')
-BUDGETS = (1, 5, 10, 20)
+BUDGETS = (5, 10, 20)
 
 
 def scores(y, prediction):
@@ -131,7 +131,7 @@ def main():
     ap.add_argument('--model', default='biodino_7b')
     ap.add_argument('--checkpoint-sha256', required=True)
     ap.add_argument('--datasets', nargs='+', default=list(DATASETS))
-    ap.add_argument('--seeds', type=int, nargs='+', default=list(range(50)))
+    ap.add_argument('--seeds', type=int, nargs='+', default=list(range(20)))
     ap.add_argument('--device', default='cuda' if torch.cuda.is_available() else 'cpu')
     ap.add_argument('--output-dir', type=Path, required=True)
     a = ap.parse_args()
