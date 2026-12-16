@@ -13,7 +13,7 @@ import time
 from score_cooldown_arms_20261013 import parse_fleet
 
 ROOT = Path('/mnt/huawei_deepcad/dinov3')
-CONTROL = ROOT/'outputs/00_reports/l20tb_domain_7b_baseline_20261018'
+CONTROL = ROOT/'outputs/00_reports/20tb_l_methods_202610/l20tb_domain_7b_baseline_20261018'
 REFERENCE = ROOT/'outputs/01_training_runs/cooldown_20261013/eval_root/5tb_peak19519/results'
 FAMILIES = ('classification', 'regression', 'retrieval', 'clustering', 'segmentation')
 

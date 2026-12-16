@@ -3,7 +3,8 @@ import concurrent.futures,fcntl,json,os,shlex,socket,subprocess,time,threading
 from pathlib import Path
 from unified_paper_transport import local_host,ssh
 ROOT=Path(__file__).resolve().parents[1];OUT=ROOT/'outputs/02_eval_runs/unified_paper';PY='/mnt/huawei_deepcad/eval_envs/retest_20260918_v2/bin/python'
-QUEUES=['center_probe_pilot_queue.json','rxrx1_retrieval_queue.json','rxrx3_retrieval_queue.json','hpa_retrieval_queue.json','additional_retrieval_pilot_queue.json','bbbc038_official_queue.json','nucls_large_pilot_queue.json','global_queue.json','detection_queue.json','global_recovery_queue.json','ctc_queue.json','bone_age_queue.json','ood_repair_queue.json','rsna_queue.json','film_queue.json','native_detection_queue.json','nucls_queue.json','retrieval_queue.json','segmentation_recovery_queue.json','segmentation_cache_queue.json','segmentation_queue.json']
+QUEUES=['spheroid_queue.json','center_probe_pilot_queue.json','rxrx1_retrieval_queue.json','rxrx3_retrieval_queue.json','hpa_retrieval_queue.json','additional_retrieval_pilot_queue.json','bbbc038_official_queue.json','nucls_large_pilot_queue.json','global_queue.json','detection_queue.json','global_recovery_queue.json','ctc_queue.json','bone_age_queue.json','ood_repair_queue.json','rsna_queue.json','film_queue.json','native_detection_queue.json','nucls_queue.json','retrieval_queue.json','segmentation_recovery_queue.json','segmentation_cache_queue.json','segmentation_queue.json']
+QUEUES.insert(0,'openpath_pcam_diagnostic_queue.json')
 SERVICE_CHILDREN=[]
 SERVICE_CHILDREN_LOCK=threading.Lock()
 

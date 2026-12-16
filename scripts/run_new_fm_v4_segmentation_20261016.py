@@ -40,7 +40,8 @@ class NewDenseExtractor:
         images = images[:, :3].cuda(non_blocking=True).float().clamp(0, 1)
         if images.shape[1] < 3:
             images = torch.cat((images, images[:, -1:].expand(-1, 3 - images.shape[1], -1, -1)), dim=1)
-        images = F.interpolate(images, size=(224, 224), mode="bilinear", align_corners=False, antialias=True)
+        side = getattr(getattr(self.backbone.encoder, "adapter", None), "native_input_size", None) or 224  # musk_native384 control only
+        images = F.interpolate(images, size=(side, side), mode="bilinear", align_corners=False, antialias=True)
         mean = images.new_tensor(self.backbone.input_mean).view(1, 3, 1, 1)
         std = images.new_tensor(self.backbone.input_std).view(1, 3, 1, 1)
         with torch.autocast("cuda", dtype=torch.bfloat16):

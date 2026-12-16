@@ -207,20 +207,22 @@ def main():
                    for i in model['gpus']):
                 row.update(status='WAITING_FOR_EXISTING_EVALUATIONS', other_reserved_mib=extra)
                 continue
+            tmp_dir = Path(plan.get('tmp_dir', a.campaign / 'tmp'))
             env = dict(os.environ, CUDA_VISIBLE_DEVICES=','.join(map(str, model['gpus'])),
                        PYTHONPATH=plan['snapshot'], PYTHONUNBUFFERED='1', OMP_NUM_THREADS='4',
                        OPENBLAS_NUM_THREADS='1', MKL_NUM_THREADS='1', MALLOC_ARENA_MAX='4',
                        MALLOC_MMAP_THRESHOLD_='131072', PYTORCH_ALLOC_CONF='expandable_segments:True',
                        TORCH_NCCL_ASYNC_ERROR_HANDLING='1', NCCL_P2P_DISABLE='1', NCCL_IB_DISABLE='1',
-                       NCCL_DEBUG='WARN', TMPDIR=str(a.campaign / 'tmp'))
+                       NCCL_DEBUG='WARN', TMPDIR=str(tmp_dir))
             for k in ['DINOV3_TEACHER_DOMAIN_METADATA', 'DINOV3_SPECIMEN_PAIR_PROB']:
                 env.pop(k, None)
             Path(output).mkdir(parents=True, exist_ok=True)
-            (a.campaign / 'tmp').mkdir(exist_ok=True)
+            tmp_dir.mkdir(parents=True, exist_ok=True)
             command = [plan['python'], '-m', 'torch.distributed.run', '--nnodes=1',
                        f'--nproc_per_node={len(model["gpus"])}', '--master_addr=127.0.0.1',
                        f'--master_port={model["port"]}', 'dinov3/train/train.py',
-                       '--config-file', model['config'], '--output-dir', output, '--seed', '0']
+                       '--config-file', model['config'], '--output-dir', output,
+                       '--seed', str(model.get('seed', 0))]
             if ck is None:
                 command += ['--no-resume']
             number = len(row['attempts']) + 1

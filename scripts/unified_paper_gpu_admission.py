@@ -6,7 +6,10 @@ Existing unrelated allocations remain included in NVML memory.used.
 import atexit,fcntl,hashlib,json,os,socket,subprocess,sys,time
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1];OUT=ROOT/'outputs/02_eval_runs/unified_paper'
-QUEUES=['bone_age_queue.json','ood_repair_queue.json','rsna_queue.json','film_queue.json','queue.json','global_queue.json','lc25000_grouped_queue.json','native_detection_queue.json','nucls_queue.json','segmentation_queue.json','segmentation_recovery_queue.json','segmentation_cache_queue.json','detection_queue.json','rxrx1_retrieval_queue.json','rxrx3_retrieval_queue.json','hpa_retrieval_queue.json','additional_retrieval_pilot_queue.json','bbbc038_official_queue.json','ctc_queue.json','retrieval_queue.json']
+QUEUES=['fm_author_ood_gpu5_queue.json','cryo_pose_author_v2_queue.json','spheroid_queue.json','bone_age_queue.json','ood_repair_queue.json','rsna_queue.json','film_queue.json','queue.json','global_queue.json','lc25000_grouped_queue.json','native_detection_queue.json','nucls_queue.json','segmentation_queue.json','segmentation_recovery_queue.json','segmentation_cache_queue.json','detection_queue.json','rxrx1_retrieval_queue.json','rxrx3_retrieval_queue.json','hpa_retrieval_queue.json','additional_retrieval_pilot_queue.json','bbbc038_official_queue.json','ctc_queue.json','retrieval_queue.json']
+QUEUES.insert(0,'openpath_pcam_diagnostic_queue.json')
+SCALE_MODELS={'biodino_1pb_seed1_ck4999','biodino_1pb_seed2_ck3499',
+              'biodino_100tb_seed1_ck7999','biodino_100tb_seed3_ck5999'}
 _release_callback=None
 _execution_guard=None
 
@@ -98,14 +101,15 @@ def acquire_execution_guard(job):
 def reserve_for_current_command():
     global _release_callback
     device=os.environ.get('CUDA_VISIBLE_DEVICES')
+    job=matching_job()
     if device is not None and device.isdigit():
-        from unified_paper_gpu_policy import excluded
+        from unified_paper_gpu_policy import excluded, deepcad_scale_slot
         parent=Path(f'/proc/{os.getppid()}/cmdline').read_bytes().split(b'\0')
         host=parent[parent.index(b'--host-label')+1].decode()if b'--host-label'in parent else socket.gethostname()
-        if excluded(host,int(device)):
+        slot=parent[parent.index(b'--slot')+1].decode()if b'--slot'in parent else None
+        if excluded(host,int(device),slot=slot,job=job):
             print('GPU reserved by user; evaluation admission prohibited',host,device,flush=True)
             raise SystemExit(75)
-    job=matching_job()
     if job is None:return  # Direct validation commands are not queue submissions.
     if not acquire_execution_guard(job):
         print('DEFER DUPLICATE TASK; no model loaded',job['key'],flush=True)
@@ -133,8 +137,10 @@ def reserve_for_current_command():
     if device is None or device.strip() in ['', '-1']:return
     if ',' in device:raise ValueError('Unified single-GPU queue expected one visible device')
     paired_deepcad_gpu=host=='deepcad'
-    limit_fraction=.35 if paired_deepcad_gpu else .80
-    max_active=2 if paired_deepcad_gpu else 8
+    shared_deepcad_scale=deepcad_scale_slot(host,int(device),slot,job)
+    shared_eval_gpu=host=='5090-zxr' and int(device) in (0,1,2,3)
+    limit_fraction=.80 if shared_deepcad_scale else .35 if paired_deepcad_gpu else .55 if shared_eval_gpu else .60 if job['model'] in SCALE_MODELS else .80
+    max_active=1 if shared_deepcad_scale else 2 if paired_deepcad_gpu else 8
     values=subprocess.check_output(['nvidia-smi',f'--id={device}','--query-gpu=uuid,memory.total','--format=csv,noheader,nounits'],text=True).strip().split(',')
     uuid,total=values[0].strip(),int(values[1]);directory=OUT/'gpu_reservations';directory.mkdir(exist_ok=True)
     path=directory/f'{uuid}.json';lock_path=directory/f'{uuid}.lock';pid=os.getpid();last_notice=0
@@ -144,11 +150,22 @@ def reserve_for_current_command():
     expected=max(expected,float(job.get('expected_peak_mib',0)))
     observations=read(OUT/'gpu_memory_observations.json').get('by_model_task',{})
     observed=observations.get(f"{job['model']}::{job.get('task','ood')}",{}).get('peak_observed_mib',0)
-    expected=max(expected,observed*1.15)
+    scale_tasks={'nuclei_detection_segmentation','box_detection'}
+    factor=1.10 if job['model'] in SCALE_MODELS and job.get('task') in scale_tasks else 1.15
+    expected=max(expected,observed*factor)
     while True:
         with lock_path.open('a') as lock:
             fcntl.flock(lock,fcntl.LOCK_EX)
             state=read(path);reservations={k:v for k,v in state.get('reservations',{}).items() if alive(int(k),v.get('start_ticks'))}
+            for reservation in reservations.values():
+                task_key=reservation.get('task','')
+                model=task_key.split('__',1)[0]
+                task_kind=('nuclei_detection_segmentation' if '__nucls_qc__' in task_key
+                           else 'box_detection' if '__rsna_pneumonia__' in task_key else None)
+                if model in SCALE_MODELS and task_kind:
+                    peak=observations.get(f'{model}::{task_kind}',{}).get('peak_observed_mib',0)
+                    if peak:
+                        reservation['expected_peak_mib']=max(2048.,8000-.20*total,peak*1.10)
             used=float(subprocess.check_output(['nvidia-smi',f'--id={device}','--query-gpu=memory.used','--format=csv,noheader,nounits'],text=True).strip())
             apps=subprocess.check_output(['nvidia-smi',f'--id={device}','--query-compute-apps=pid,used_memory','--format=csv,noheader,nounits'],text=True)
             memory={}

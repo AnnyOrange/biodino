@@ -18,10 +18,19 @@ def verify_resident_inputs():
     assert proof['status']=='PASS' and proof['domains']==20
     assert hashlib.sha256(canonical.read_bytes()).hexdigest()==proof['canonical_manifest_sha256']
     assert hashlib.sha256(CTC.read_bytes()).hexdigest()==proof['resident_manifest_sha256']
-    from prepare_unified_ctc_resident_data import relocate,signature
+    from prepare_unified_ctc_resident_data import CANONICAL_ROOT,signature
     canonical_data=json.loads(canonical.read_text())
-    assert json.loads(CTC.read_text())==relocate(canonical_data)
-    expected_files={relocate(r['path']):r['sha256'] for r in canonical_data['files']}
+    # Resident data is shared from the verified source run, so its root can differ
+    # from this campaign's code root while retaining the same canonical inputs.
+    resident_root=CTC.resolve().parents[4]
+    def relocate_resident(value):
+        if isinstance(value,str) and value.startswith(CANONICAL_ROOT+'/'):
+            return str(resident_root)+value[len(CANONICAL_ROOT):]
+        if isinstance(value,list):return [relocate_resident(item) for item in value]
+        if isinstance(value,dict):return {key:relocate_resident(item) for key,item in value.items()}
+        return value
+    assert json.loads(CTC.read_text())==relocate_resident(canonical_data)
+    expected_files={relocate_resident(r['path']):r['sha256'] for r in canonical_data['files']}
     checked=set()
     for path in proof['domain_proofs']:
         domain=json.loads(Path(path).read_text())
@@ -91,7 +100,7 @@ def run_ctc(invocation, output):
     else:
         from omegaconf import OmegaConf
         config = OmegaConf.load(invocation['checkpoint']['config_path'])
-        layer = {'vit_small': 11, 'vit_base': 11, 'vit_large': 23, 'vit_huge2': 31}[config.student.arch]
+        layer = {'vit_small': 11, 'vit_base': 11, 'vit_large': 23, 'vit_huge2': 31, 'vit_7b': 39}[config.student.arch]  # vit_7b: 40 blocks -> last block (user 2026-11-12)
         model = build_dino_hovernet(checkpoint=invocation['checkpoint']['path'],
             train_config=invocation['checkpoint']['config_path'], layers=[layer],
             num_types=0, freeze_backbone=True, feature_size=32, embed_proj=384, device=torch.device('cuda:0'))

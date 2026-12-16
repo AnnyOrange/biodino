@@ -10,7 +10,7 @@ import time
 from pathlib import Path
 
 REPO = Path('/mnt/huawei_deepcad/dinov3')
-OUT = REPO / 'outputs/00_reports/20tb_eval_watch_20261014'
+OUT = REPO / 'outputs/00_reports/20tb_l_methods_202610/20tb_eval_watch_20261014'
 ROUTE = REPO / 'outputs/02_eval_runs/route2_all_checkpoints_v4_20261012'
 PAIR = REPO / 'outputs/02_eval_runs/v2_20tb_paired_20261006'
 DISTILL = REPO / 'outputs/02_eval_runs/v2_20tb_local_distill_20261014'

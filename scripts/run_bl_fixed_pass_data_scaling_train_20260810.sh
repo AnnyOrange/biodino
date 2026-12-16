@@ -9,7 +9,7 @@ fi
 MODEL="$1"
 REPO="${REPO:-/mnt/huawei_deepcad/dinov3}"
 RUN_ROOT="${RUN_ROOT:-$REPO/outputs/01_training_runs}"
-REPORT_ROOT="${REPORT_ROOT:-$REPO/outputs/00_reports/splus_bl_fixed_pass_data_scaling_20260810}"
+REPORT_ROOT="${REPORT_ROOT:-$REPO/outputs/00_reports/splus_recipe_search/final_and_scaling/bl_fixed_pass_data_scaling}"
 WEIGHTS_DIR="${WEIGHTS_DIR:-/mnt/huawei_deepcad/weights}"
 TRAIN_SCRIPT="${TRAIN_SCRIPT:-$REPO/docs/scaling_law/bio_sweet_spot/scripts/12_train_rgb_bioaug_robust.sh}"
 RANDOM_DATA_ROOT="${RANDOM_DATA_ROOT:-/mnt/huawei_deepcad/deduplication/random}"

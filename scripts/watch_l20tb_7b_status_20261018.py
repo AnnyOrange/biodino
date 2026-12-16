@@ -9,7 +9,7 @@ import subprocess
 import time
 
 ROOT = Path('/mnt/huawei_deepcad/dinov3')
-OUT = ROOT/'outputs/00_reports/l20tb_domain_7b_baseline_20261018'
+OUT = ROOT/'outputs/00_reports/20tb_l_methods_202610/l20tb_domain_7b_baseline_20261018'
 L = ROOT/'outputs/01_training_runs/l20tb_domain_recoverability_from47823_len19520_20261018'
 QI = ROOT/'outputs/01_training_runs/l20tb_complement_bio5tb_from47823_len19520_qi_20261018'
 REMOTE = r'''

@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'outputs/00_reports/hs0_hs6_1tb_5tb_fm14_20260924/v4_all_models.json'
-OUT = ROOT / 'outputs/00_reports/v4_retest_amendment_20260929'
+OUT = ROOT / 'outputs/00_reports/eval_datasets_protocol_audits/v4_retest_amendment_20260929'
 
 
 def matched_conic(observation):

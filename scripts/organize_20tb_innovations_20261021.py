@@ -14,7 +14,7 @@ from matplotlib import font_manager
 from matplotlib.ticker import FuncFormatter
 
 ROOT = Path(__file__).resolve().parents[1]
-REPORT = ROOT / 'outputs/00_reports/l20tb_domain_7b_baseline_20261018/overview_20261021'
+REPORT = ROOT / 'outputs/00_reports/20tb_l_methods_202610/l20tb_domain_7b_baseline_20261018/overview_20261021'
 PLOT = ROOT / 'plot/fig2/20tb_innovations_20261021'
 HISTORY = ROOT / 'outputs/00_reports/hs0_hs6_1tb_5tb_fm14_20260924/route2_20tb_v4_20261008/family_curve.csv'
 FAMILIES = ('classification', 'regression', 'retrieval', 'clustering', 'segmentation')

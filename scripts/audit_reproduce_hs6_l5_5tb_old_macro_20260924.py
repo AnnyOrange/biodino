@@ -12,8 +12,8 @@ import plot_hs6_l5_5tb_task_peak_curves as curve
 
 ROOT = Path(__file__).resolve().parents[1]
 ARCHIVE = ROOT / "outputs/02_eval_runs/old_v3_protocol_union/results.csv"
-ORIGINAL = ROOT / "outputs/00_reports/hs6_l5_5tb_task_peak_curves_20260914"
-OUT = ROOT / "outputs/00_reports/hs6_l5_5tb_old_macro_reproduction_20260924"
+ORIGINAL = ROOT / "outputs/00_reports/1tb_5tb_curves_reproduction_202609/hs6_l5_5tb_task_peak_curves_20260914"
+OUT = ROOT / "outputs/00_reports/1tb_5tb_curves_reproduction_202609/hs6_l5_5tb_old_macro_reproduction_20260924"
 
 
 def read_csv(path):
@@ -119,7 +119,7 @@ def main():
     curve.write_csv(OUT / "archive_reconstructed_peaks.csv", peaks)
     curve.write_csv(OUT / "archive_source_values.csv", evidence)
     curve.write_csv(OUT / "reproduction_audit.csv", audit)
-    legacy47_path = ROOT / "outputs/00_reports/hs0_hs6_5tb_fm14_calibrated_20260924/calibrated_scores_long.csv"
+    legacy47_path = ROOT / "outputs/00_reports/1tb_5tb_curves_reproduction_202609/hs0_hs6_5tb_fm14_calibrated_20260924/calibrated_scores_long.csv"
     legacy47 = [row for row in read_csv(legacy47_path)
                 if row["model"] == "5tb_no_gram" and row["checkpoint"] == "22447"]
     assert len(legacy47) == 47

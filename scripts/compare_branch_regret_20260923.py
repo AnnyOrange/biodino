@@ -21,7 +21,7 @@ from pathlib import Path
 import numpy as np
 
 REPO = Path("/mnt/huawei_deepcad/dinov3")
-REF = REPO / "outputs/00_reports/hs6_l5_capability_trajectory_20260923"
+REF = REPO / "outputs/00_reports/5tb_l_gram_capability_202609/hs6_l5_capability_trajectory_20260923"
 
 
 def read(p: Path) -> dict[str, dict[int, float]]:
@@ -35,7 +35,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--baseline", type=Path, default=REF / "trajectory_long.csv")
     ap.add_argument("--branch", type=Path,
-                    default=REPO / "outputs/00_reports/hs6_l5_gram_branch_trajectory_20260923/trajectory_long.csv")
+                    default=REPO / "outputs/00_reports/5tb_l_gram_capability_202609/hs6_l5_gram_branch_trajectory_20260923/trajectory_long.csv")
     ap.add_argument("--branch-point", type=int, default=12687)
     ap.add_argument("--branch-name", default="official-Gram")
     ap.add_argument("--out", type=Path, default=REF / "branch_regret_gram_vs_vanilla.json")

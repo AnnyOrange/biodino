@@ -4,7 +4,13 @@ import argparse, json, os, socket, subprocess, sys, time, signal, shutil, fcntl,
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'outputs/02_eval_runs/unified_paper'
+FM_OOD_PAUSE=OUT/'USER_FM_OOD_PAUSED.json'
+FM_OOD_DATASETS={'xray','cryo','film_age','xray_bone','xray_chest','bbbc041'}
+# The old queue uses pre-audit OOD identities. New author-task runs have a
+# separate admission entrypoint and must never be launched by this queue.
+LEGACY_OOD_DATASETS=FM_OOD_DATASETS
 SOURCE=Path(__file__).resolve()
+# 2026-10-31: idle reload includes bounded Spheroid host-memory policy.
 LOADED_SHA256=hashlib.sha256(SOURCE.read_bytes()).hexdigest()
 RELOAD_CHECKED_AT=0
 LOCK_FD_ENV='UNIFIED_PAPER_QUEUE_LOCK_FD'
@@ -56,8 +62,8 @@ def main():
  p=argparse.ArgumentParser();p.add_argument('--gpu',type=int,default=-1);p.add_argument('--cpu',action='store_true');p.add_argument('--slot',default='0');p.add_argument('--python',default=sys.executable);p.add_argument('--host-label',default=socket.gethostname());p.add_argument('--queue-file',type=Path,default=OUT/'queue.json');p.add_argument('--model-kind',choices=('fm','biodino'));a=p.parse_args()
  if not a.cpu and a.gpu<0:p.error('--gpu is required unless --cpu is specified')
  ident=f'{a.host_label}_gpu{a.gpu}_slot{a.slot}'
- from unified_paper_gpu_policy import excluded,worker_disabled
- if not a.cpu and excluded(a.host_label,a.gpu):return
+ from unified_paper_gpu_policy import excluded,worker_disabled,deepcad_scale_slot
+ if not a.cpu and excluded(a.host_label,a.gpu,slot=a.slot):return
  worker=OUT/'states'/f'worker_{ident}.json'
  signal.signal(signal.SIGTERM, lambda *_: (_ for _ in ()).throw(KeyboardInterrupt()))
  with open_slot_lock(OUT/'locks'/f'worker_{ident}.lock') as wlock:
@@ -65,7 +71,7 @@ def main():
   except BlockingIOError:return
   free_memory=None;memory_checked_at=0;completed_cache={};cached_queue_version=None;host_wait=None
   while True:
-   if not a.cpu and excluded(a.host_label,a.gpu):return
+   if not a.cpu and excluded(a.host_label,a.gpu,slot=a.slot):return
    reload_if_changed(wlock)
    if worker_disabled(ident):
     dump(worker,{'host':a.host_label,'pid':os.getpid(),'gpu':a.gpu,'heartbeat':time.time(),'status':'disabled_idle','queue':str(a.queue_file)})
@@ -74,13 +80,21 @@ def main():
    if cached_queue_version!=queue_version:completed_cache.clear();cached_queue_version=queue_version
    model_config={m['model']:m for m in json.loads((OUT/'config.json').read_text())['models']}
    model_hosts={name:m.get('execution_host')for name,m in model_config.items()}
-   tasks=json.loads(a.queue_file.read_text())['tasks']; ran=False
+   queue_payload=json.loads(a.queue_file.read_text())
+   if a.queue_file.name=='cryo_pose_author_v2_queue.json' and queue_payload.get('stage')=='complete':
+    dump(worker,{'host':a.host_label,'pid':os.getpid(),'gpu':a.gpu,'heartbeat':time.time(),'status':'campaign_complete','queue':str(a.queue_file)})
+    return
+   tasks=queue_payload['tasks']; ran=False
    # Finish one downstream training seed for each cell before later repeats.
-   tasks.sort(key=lambda task: (task.get('seed') not in (None, 0), task.get('seed') or 0))
+   def seed_order(task):
+    seed=task.get('seed')
+    return (seed not in (None, 0, 'bundled0to4'), seed if isinstance(seed,int) else 0)
+   tasks.sort(key=seed_order)
    for task in tasks:
-    if not a.cpu and excluded(a.host_label,a.gpu):return
+    if not a.cpu and excluded(a.host_label,a.gpu,slot=a.slot,job=task):continue
     reload_if_changed(wlock)
     if a.model_kind and model_config[task['model']]['kind']!=a.model_kind:continue
+    if task.get('dataset') in LEGACY_OOD_DATASETS:continue
     # Inventories and dependency paths may be repaired while an earlier task
     # runs. Reload the queue before using any remaining stale task definition.
     if a.queue_file.stat().st_mtime_ns!=queue_version:ran=True;break
@@ -115,13 +129,16 @@ def main():
      if free_memory is None or time.monotonic()-memory_checked_at>=5:
       mem=subprocess.check_output(['nvidia-smi',f'--id={a.gpu}','--query-gpu=memory.free,memory.total','--format=csv,noheader,nounits'],text=True)
       free_memory,gpu_total=map(int,mem.strip().split(','));memory_checked_at=time.monotonic()
-     if a.host_label=='deepcad' and gpu_total-free_memory>=.35*gpu_total:break
+     if (a.host_label=='deepcad' and
+         not deepcad_scale_slot(a.host_label,a.gpu,a.slot,task) and
+         gpu_total-free_memory>=.35*gpu_total):break
      if free_memory<task['min_free_mib']:continue
     try:claim.mkdir()
     except FileExistsError:continue
     dump(claim/'owner.json',{'host':a.host_label,'pid':os.getpid(),'task':key})
     try:
      if a.queue_file.stat().st_mtime_ns!=queue_version:ran=True;break
+     if task.get('dataset') in LEGACY_OOD_DATASETS:continue
      if fm_claim.exists() or fm_claim.is_symlink():continue
      if result.exists():continue
      env=os.environ.copy();env.update(CUDA_VISIBLE_DEVICES='' if a.cpu else str(a.gpu),OMP_NUM_THREADS='2',OPENBLAS_NUM_THREADS='2',MKL_NUM_THREADS='2',PYTHONPATH=str(ROOT))

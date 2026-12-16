@@ -10,7 +10,7 @@ from scipy.special import softmax
 from sklearn.cluster import MiniBatchKMeans
 
 REPO=Path('/mnt/huawei_deepcad/dinov3')
-PREVIOUS=REPO/'outputs/00_reports/gram_replacement_design_20260924/stage_a/refined_controls'
+PREVIOUS=REPO/'outputs/00_reports/5tb_l_gram_capability_202609/gram_replacement_design_20260924/stage_a/refined_controls'
 OUT=PREVIOUS.parent/'prototype_fisher'
 spec=importlib.util.spec_from_file_location('drc_frozen_validation',PREVIOUS/'validation_source.py')
 base=importlib.util.module_from_spec(spec);spec.loader.exec_module(base)

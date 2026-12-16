@@ -12,7 +12,10 @@ class NewFormalGlobalEncoder(NewEncoder):
         for i in range(0,len(images),mb):
             x=torch.stack([self._prepare(v) for v in images[i:i+mb]]).to(self.device)
             with torch.autocast('cuda',dtype=torch.bfloat16,enabled=self.device.type=='cuda'):
-                if self.name=='morphem':
+                global_feature=None
+                if getattr(self,'adapter',None) is not None:  # new_fm_adapters_20261125
+                    feature=self.adapter.global_feature(self.adapter.preprocess(x)).float()
+                elif self.name=='morphem':
                     cls=[];patch=[]
                     for c in range(3):
                         g=x[:,c:c+1];g=(g-g.mean((2,3),keepdim=True))/g.std((2,3),keepdim=True).clamp_min(1e-7)
@@ -26,6 +29,6 @@ class NewFormalGlobalEncoder(NewEncoder):
                         global_feature,patches=self.model.forward_with_patches(x)
                     else:
                         f=self.model.forward_features(x);global_feature=f['x_norm_clstoken'];patches=f['x_norm_patchtokens']
-                feature=torch.cat([global_feature.float(),patches.float().mean(1)],dim=1)
+                if global_feature is not None:feature=torch.cat([global_feature.float(),patches.float().mean(1)],dim=1)
             out.append(F.normalize(feature,dim=1).cpu().numpy().astype(np.float16))
         return np.concatenate(out)

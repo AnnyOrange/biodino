@@ -51,7 +51,7 @@ def main() -> int:
     repo = args.repo.resolve()
     points_root = repo / "outputs/01_training_runs/SBL_splus_datafp_alpha075_20260810"
     eval_root = repo / "outputs/02_eval_runs/SBL_splus_datafp_alpha075_full_20260810"
-    report_root = repo / "outputs/00_reports/splus_bl_fixed_pass_data_scaling_20260810"
+    report_root = repo / "outputs/00_reports/splus_recipe_search/final_and_scaling/bl_fixed_pass_data_scaling"
     state_root = report_root / "eval_3090_fleet"
     claim_root = state_root / "claims"
     failure_root = state_root / "failures"

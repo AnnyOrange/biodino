@@ -39,14 +39,17 @@ def main():
 
     def best_fit(options, *values, **kwargs):
         # The locked dispatcher calls min(options) on (load/total, GPU) pairs.
-        # Place small jobs on the fullest compatible card, preserving room for H+.
+        # Spread new jobs over free cards after the separate OOD queue has finished.
         if (isinstance(options, list) and options and not values and not kwargs and
                 all(isinstance(item, tuple) and len(item) == 2 and
                     isinstance(item[0], float) and item[1] in allowed for item in options)):
-            return max(options)
+            return builtins.min(options)
         return builtins.min(options, *values, **kwargs)
 
     native.min = best_fit
+    local_reservations = args.campaign.parent / 'gpu_reservations'
+    local_reservations.mkdir(parents=True, exist_ok=True)
+    native.reservation_dir = lambda _repo: local_reservations
     original_read = native.read
     original_ram = native.available_ram_mib
     original_popen = native.subprocess.Popen
@@ -92,6 +95,9 @@ def main():
 
     def ram_available():
         children[:] = [child for child in children if child.poll() is None]
+        disk = os.statvfs(args.campaign)
+        if disk.f_bavail * disk.f_frsize < 120 * 1024**3:
+            return 0
         state = original_read(args.campaign.parent / 'status.json', {})
         for model in state.get('models', {}).values():
             updates = model.get('metrics', {}).get('optimizer_updates_completed', 0)

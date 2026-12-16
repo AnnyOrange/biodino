@@ -15,9 +15,9 @@ import numpy as np
 
 
 ROOT = Path(__file__).resolve().parents[1]
-CAL = ROOT / "outputs/00_reports/hs0_hs6_5tb_fm14_calibrated_20260924"
+CAL = ROOT / "outputs/00_reports/1tb_5tb_curves_reproduction_202609/hs0_hs6_5tb_fm14_calibrated_20260924"
 PREV = ROOT / "outputs/00_reports/hs0_hs6_1tb_5tb_fm14_20260924"
-OUT = ROOT / "outputs/00_reports/hs0_hs6_5tb_fm14_posthoc_showcase_20260924"
+OUT = ROOT / "outputs/00_reports/1tb_5tb_curves_reproduction_202609/hs0_hs6_5tb_fm14_posthoc_showcase_20260924"
 ARMS = ("hs0_l", "hs6_l", "5tb_no_gram")
 FAMILIES = ("classification", "regression", "retrieval", "clustering", "segmentation")
 COLORS = {"hs0_l": "#7256a4", "hs6_l": "#3263a8", "5tb_no_gram": "#139a79",

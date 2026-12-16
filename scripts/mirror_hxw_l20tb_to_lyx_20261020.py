@@ -10,7 +10,7 @@ import subprocess
 import time
 
 
-REPORT = Path('/mnt/huawei_deepcad/dinov3/outputs/00_reports/l20tb_domain_7b_baseline_20261018')
+REPORT = Path('/mnt/huawei_deepcad/dinov3/outputs/00_reports/20tb_l_methods_202610/l20tb_domain_7b_baseline_20261018')
 APPROVAL = REPORT / 'approved_l_eval_exports_20261019.json'
 STATE = REPORT / 'mirror_hxw_to_lyx_state_20261020.json'
 LYX_ROOT = '/data/xuzijing/cooldown_20261013_eval'

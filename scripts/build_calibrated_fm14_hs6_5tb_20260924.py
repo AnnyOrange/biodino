@@ -16,7 +16,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 INPUT = ROOT / "outputs/00_reports/hs0_hs6_1tb_5tb_fm14_20260924"
-OUT = ROOT / "outputs/00_reports/hs0_hs6_5tb_fm14_calibrated_20260924"
+OUT = ROOT / "outputs/00_reports/1tb_5tb_curves_reproduction_202609/hs0_hs6_5tb_fm14_calibrated_20260924"
 L_MODELS = ("hs0_l", "hs6_l", "5tb_no_gram", "5tb_gram12687")
 FM = tuple("fm_" + x for x in ("bioclip", "conch", "cytoimagenet", "cytoself", "dinov2",
                                  "gigapath", "hoptimus0", "jump_cp", "mae", "pe", "phikon2",

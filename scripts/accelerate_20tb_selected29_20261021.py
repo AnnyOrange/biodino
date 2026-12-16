@@ -138,7 +138,7 @@ def audit():
     for arm, spec in fill.ARMS.items():
         exported.update((arm,int(p.name.split('_')[-1])) for p in (spec['local']/'eval').glob('training_*')
                         if (p/'teacher_checkpoint.pth').is_file())
-    training_path = fill.ROOT / 'outputs/00_reports/l20tb_domain_7b_baseline_20261018/overview_20261021/full_figure_training.json'
+    training_path = fill.ROOT / 'outputs/00_reports/20tb_l_methods_202610/l20tb_domain_7b_baseline_20261018/overview_20261021/full_figure_training.json'
     if training_path.exists():
         training=json.loads(training_path.read_text())
         for key,arm in [('domain','l20tb_domain'),('complement','l20tb_complement_bio5tb'),('lw5','20tb_distill_lw5')]:

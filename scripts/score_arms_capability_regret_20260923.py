@@ -19,7 +19,7 @@ import numpy as np
 
 REPO = Path("/mnt/huawei_deepcad/dinov3")
 PAIRED = REPO / "outputs/02_eval_runs/hs6_l5_weightspace_baseline_v4_20260922/paired"
-REFDIR = REPO / "outputs/00_reports/hs6_l5_capability_trajectory_20260923"
+REFDIR = REPO / "outputs/00_reports/5tb_l_gram_capability_202609/hs6_l5_capability_trajectory_20260923"
 ARMS = ["E", "M", "L", "WA025", "WA050", "WA075", "AVG3", "E+L", "M+L", "PCA(E+L)->d"]
 ANCHOR = {"E": 12687, "M": 20007, "L": 29279}
 

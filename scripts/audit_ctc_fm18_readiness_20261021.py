@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PROTOCOL_ID = "ctc-labelled-training-sequence-domain-heldout-v1"
 DATA = ROOT / "outputs/02_eval_inputs/formal_v3/ctc_native_full/data_manifest.json"
 SPLIT = ROOT / "outputs/02_eval_inputs/formal_v3/ctc/split_manifest.jsonl"
-OUT = ROOT / "outputs/00_reports/ctc_fm18_readiness_20261021.json"
+OUT = ROOT / "outputs/00_reports/eval_datasets_protocol_audits/ctc_fm18_readiness_20261021.json"
 FM14 = (
     "dinov2", "mae", "siglip2", "pe", "bioclip", "cytoself", "jump_cp",
     "cytoimagenet", "uni", "conch", "phikon2", "virchow2", "gigapath", "hoptimus0",

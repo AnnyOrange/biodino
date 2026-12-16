@@ -238,6 +238,10 @@ class SSLMetaArch(nn.Module):
         # External-expert recoverability distillation (built in init_weights(), after the NaN fill).
         self.external_distill_enabled = bool(getattr(getattr(cfg, "external_distill", None), "enabled", False))
         self.external_distill = None
+        self.joint_teacher_enabled = bool(getattr(getattr(cfg, "joint_teacher", None), "enabled", False))
+        self.joint_teacher = None
+        if self.external_distill_enabled and self.joint_teacher_enabled:
+            raise ValueError("joint_teacher replaces external_distill; enable only one target construction")
 
         student_model_dict = dict()
         teacher_model_dict = dict()
@@ -1314,6 +1318,16 @@ class SSLMetaArch(nn.Module):
         self.teacher = nn.ModuleDict(teacher_model_dict)
 
     def init_weights(self) -> None:
+        if self.joint_teacher_enabled:
+            from dinov3.checkpointer import register_dont_save_hooks
+            from dinov3.train.joint_teacher_objective import JointTeacherObjective
+            self.joint_teacher = JointTeacherObjective(self.cfg, self.student.backbone.embed_dim)
+            # Frozen FM weights and fixed calibration are reloaded and verified
+            # from their manifest, rather than duplicated in each optimizer save.
+            register_dont_save_hooks(self.joint_teacher, list(self.joint_teacher.state_dict()))
+            logger.info("OPTIONS -- JOINT TEACHER -- manifest=%s target=%s weight=%s",
+                        self.cfg.joint_teacher.teacher_manifest, self.cfg.joint_teacher.target_artifact,
+                        self.cfg.joint_teacher.loss_weight)
         if self.cfg.recovery.enabled:
             from dinov3.train.selective_recoverability import SelectiveRecoverability
             self.recovery_loss = SelectiveRecoverability(
@@ -1328,8 +1342,19 @@ class SSLMetaArch(nn.Module):
                         getattr(self.cfg.recovery, "anchor_momentum", 0.0))
         if self.external_distill_enabled:
             from dinov3.checkpointer import register_dont_save_hooks
-            from dinov3.train.external_distill import ExternalDistillation
-            self.external_distill = ExternalDistillation(self.cfg, self.student.backbone.embed_dim).cuda()
+            mode = str(getattr(self.cfg.external_distill, "mode", "spatial_recovery"))
+            if mode == "global_recovery":
+                from dinov3.train.global_teacher_distill import GlobalTeacherDistillation
+                objective_class = GlobalTeacherDistillation
+            elif mode == "spatial_recovery":
+                from dinov3.train.external_distill import ExternalDistillation
+                objective_class = ExternalDistillation
+            elif mode == "phis_spatial_recovery":  # new multi-teacher balancing; lw5's spatial_recovery untouched
+                from dinov3.train.phis_multi_teacher_distill import PhisMultiTeacherDistillation
+                objective_class = PhisMultiTeacherDistillation
+            else:
+                raise ValueError(f"Unknown external_distill.mode: {mode}")
+            self.external_distill = objective_class(self.cfg, self.student.backbone.embed_dim).cuda()
             self.external_distill.reset_buffers()
             # Frozen teachers are reloaded from their own files; keep them out of every checkpoint.
             register_dont_save_hooks(self.external_distill, self.external_distill.teacher_state_keys())
@@ -2559,7 +2584,7 @@ class SSLMetaArch(nn.Module):
             gram_global = {}
 
         external_inputs = None
-        if self.external_distill_enabled:
+        if self.external_distill_enabled or self.joint_teacher_enabled:
             external_inputs = dict(
                 student_cls=student_global["cls_pre_head"],
                 student_patches=student_global["patch_pre_head"],
@@ -3282,10 +3307,19 @@ class SSLMetaArch(nn.Module):
         loss_accumulator += self.ibot_loss_weight * ibot_patch_loss
 
         # External-expert recoverability distillation
+        if self.joint_teacher_enabled and external_inputs is not None:
+            if self.joint_teacher is None:
+                raise RuntimeError("joint_teacher enabled but init_weights has not built its fixed targets")
+            joint_loss, joint_stats = self.joint_teacher(iteration=iteration, **external_inputs)
+            loss_accumulator += joint_loss
+            loss_dict.update(joint_stats)
         if self.external_distill_enabled and external_inputs is not None:
             if self.external_distill is None:
                 raise RuntimeError("external_distill enabled but not built; init_weights() must run first")
-            external_loss, external_stats = self.external_distill(**external_inputs)
+            if str(getattr(self.cfg.external_distill, "mode", "spatial_recovery")) == "global_recovery":
+                external_loss, external_stats = self.external_distill(iteration=iteration, **external_inputs)
+            else:
+                external_loss, external_stats = self.external_distill(**external_inputs)
             loss_accumulator += float(self.cfg.external_distill.loss_weight) * external_loss
             loss_dict.update(external_stats)
             loss_dict["extd_weight"] = float(self.cfg.external_distill.loss_weight)
@@ -3528,6 +3562,11 @@ class SSLMetaArch(nn.Module):
                 "fp32": torch.float32,
             }
             param_dtype = dtype_by_name[self.cfg.compute_precision.param_dtype]
+            if param_dtype != torch.float32:
+                raise ValueError(
+                    "DDP would store student, EMA teacher, and AdamW moments in reduced precision. "
+                    "Use FSDP for bf16/fp16 compute until DDP has FP32 master parameters and EMA."
+                )
             for model in (
                 self.student,
                 self.model_ema,

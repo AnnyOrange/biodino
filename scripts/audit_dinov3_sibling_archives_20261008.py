@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PARENT = ROOT.parent
 ARCHIVES = ROOT / "outputs/03_source_archives/dinov3_siblings_20261008"
-REPORT = ROOT / "outputs/00_reports/source_cleanup_20261008/archive_manifest.json"
+REPORT = ROOT / "outputs/00_reports/infra_storage_audits/source_cleanup_20261008/archive_manifest.json"
 ACTIVE = {
     "dinov3_20tb_online_snapshot_20260918": "3090-qi evaluation process",
     "dinov3_method_full_v4_snapshot_20260928": "local and deepcad evaluation processes",

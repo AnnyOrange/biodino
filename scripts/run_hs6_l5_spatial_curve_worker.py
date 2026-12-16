@@ -17,7 +17,7 @@ TRAIN_RUN = ROOT / (
     "HS6_L_robust_biosafe256_gb1024_lr1e4_wu3_tw30_nosig_e15_5tb_mix1m03_"
     "5tv107_8x5090zxr_20260907"
 )
-DEFAULT_OUTPUT = ROOT / "outputs/00_reports/hs6_l5_label_free_spatial_curve_20260911"
+DEFAULT_OUTPUT = ROOT / "outputs/00_reports/5tb_l_gram_capability_202609/hs6_l5_label_free_spatial_curve_20260911"
 STEP_PATTERN = re.compile(r"training_(\d+)$")
 
 

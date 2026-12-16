@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = Path("/mnt/huawei_deepcad/benchmark/segmentation/monuseg/extracted")
 LOCK = ROOT / "outputs/02_eval_inputs/monuseg37_v4_20261012/manifest.json"
 AUDIT = ROOT / "outputs/02_eval_runs/fm14_segmentation_five_seed_20261019/audit.json"
-OUT = ROOT / "outputs/00_reports/fm14_monuseg_identity_20261021.json"
+OUT = ROOT / "outputs/00_reports/eval_datasets_protocol_audits/fm14_monuseg_identity_20261021.json"
 PARTS = ("train", "val", "test")
 
 

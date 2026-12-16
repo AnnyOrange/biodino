@@ -9,7 +9,7 @@ from pathlib import Path
 
 
 REPO = Path(__file__).resolve().parents[1]
-OUT = REPO / "outputs/00_reports/hs6_5tb_trajectory_union_20260929"
+OUT = REPO / "outputs/00_reports/1tb_5tb_curves_reproduction_202609/hs6_5tb_trajectory_union_20260929"
 TRAIN = REPO / "outputs/01_training_runs"
 EVAL = REPO / "outputs/02_eval_runs"
 L_RUN = TRAIN / "HS6_L_robust_biosafe256_gb1024_lr1e4_wu3_tw30_nosig_e15_5tb_mix1m03_5tv107_8x5090zxr_20260907"

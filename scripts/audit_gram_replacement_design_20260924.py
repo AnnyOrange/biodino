@@ -5,7 +5,7 @@ from pathlib import Path
 
 REPO = Path('/mnt/huawei_deepcad/dinov3')
 ROOT = REPO / 'outputs/02_eval_runs/hs6_l5_selective_retention_v4_20260923'
-OUT = REPO / 'outputs/00_reports/gram_replacement_design_20260924'
+OUT = REPO / 'outputs/00_reports/5tb_l_gram_capability_202609/gram_replacement_design_20260924'
 
 
 def main():

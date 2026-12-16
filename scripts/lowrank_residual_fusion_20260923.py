@@ -95,7 +95,7 @@ def main() -> int:
     ap.add_argument("--base", default="L", choices=["L", "M"])
     ap.add_argument("--with-controls", action="store_true")
     ap.add_argument("--out", type=Path,
-                    default=REPO / "outputs/00_reports/hs6_l5_lowrank_residual_fusion_20260923")
+                    default=REPO / "outputs/00_reports/5tb_l_gram_capability_202609/hs6_l5_lowrank_residual_fusion_20260923")
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     ks = [int(k) for k in args.ks.split(",")]

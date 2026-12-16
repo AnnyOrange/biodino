@@ -12,7 +12,7 @@ from openpyxl.utils import get_column_letter
 
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "outputs/00_reports/test_dataset_inventory_20260824.xlsx"
+OUT = ROOT / "outputs/00_reports/eval_datasets_protocol_audits/test_dataset_inventory_20260824.xlsx"
 
 MEDMNIST = {
     "bloodmnist": ("BloodMNIST", "外周血涂片显微图像", "8类血细胞分类"),

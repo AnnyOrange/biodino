@@ -27,7 +27,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--output",
         type=Path,
-        default=repo / "outputs/00_reports/hs6_l5_nondense_peak_audit_20260911",
+        default=repo / "outputs/00_reports/5tb_l_gram_capability_202609/hs6_l5_nondense_peak_audit_20260911",
     )
     return parser.parse_args()
 

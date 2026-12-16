@@ -15,10 +15,10 @@ import numpy as np
 
 
 ROOT = Path(__file__).resolve().parents[1]
-CAL = ROOT / "outputs/00_reports/hs0_hs6_5tb_fm14_calibrated_20260924"
+CAL = ROOT / "outputs/00_reports/1tb_5tb_curves_reproduction_202609/hs0_hs6_5tb_fm14_calibrated_20260924"
 PREV = ROOT / "outputs/00_reports/hs0_hs6_1tb_5tb_fm14_20260924"
 ARCHIVE = ROOT / "outputs/02_eval_runs/old_v3_protocol_union/results.csv"
-OUT = ROOT / "outputs/00_reports/hs0_hs6_5tb_fm14_broad_six_family_20260924"
+OUT = ROOT / "outputs/00_reports/1tb_5tb_curves_reproduction_202609/hs0_hs6_5tb_fm14_broad_six_family_20260924"
 FAMILIES = ("classification", "regression", "retrieval", "clustering", "segmentation", "detection_proxy")
 COUNTS = {"classification": 20, "regression": 3, "retrieval": 4,
           "clustering": 4, "segmentation": 4, "detection_proxy": 2}

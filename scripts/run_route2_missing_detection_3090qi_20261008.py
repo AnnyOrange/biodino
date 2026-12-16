@@ -14,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path("/mnt/huawei_deepcad/dinov3")
 OUT = ROOT / "outputs/02_eval_runs" / os.environ.get(
-    "ROUTE2_DETECTION_CAMPAIGN", "route2_missing_detection_3090qi_20261008")
+    "ROUTE2_DETECTION_CAMPAIGN", "2026-10_20tb_fm14/route2_missing_detection_3090qi_20261008")
 CURVE = ROOT / "outputs/00_reports/hs0_hs6_1tb_5tb_fm14_20260924/route2_20tb_v4_20261008/family_curve.csv"
 RUN = ROOT / "outputs/01_training_runs/HS6_L_robust_biosafe256_gb1024_lr1e4_wu3_tw30_nosig_e61x4098_20tb_route2_mix009_021_0604_0096_8x5090zxr_20260924"
 TEMPLATE = ROOT / "outputs/02_eval_runs/v2_full_v4_20261007/tasks/det__bbbc038__noGRAM20tb_ck47823.json"

@@ -16,7 +16,63 @@ def cached_policy(name):
 def worker_disabled(ident):
     return ident in cached_policy('disabled_worker_slots.json')
 
-def excluded(host,gpu):
+DEEP_CAD_SCALE_SLOTS = {
+    0: 'scale_seed_id31_deepcad_gpu0',
+    2: 'scale_seed_id31_deepcad_gpu2',
+    3: 'scale_seed_id31_deepcad_gpu3',
+}
+DEEP_CAD_SCALE_MODELS = {
+    'biodino_1pb_seed1_ck4999', 'biodino_1pb_seed2_ck3499',
+    'biodino_100tb_seed1_ck7999', 'biodino_100tb_seed3_ck5999',
+}
+
+
+def deepcad_scale_slot(host, gpu, slot, job):
+    return (host == 'deepcad' and int(gpu) in DEEP_CAD_SCALE_SLOTS and
+            slot == DEEP_CAD_SCALE_SLOTS[int(gpu)] and
+            job is not None and job.get('model') in DEEP_CAD_SCALE_MODELS)
+
+
+def fm_author_ood_slot(host, gpu, slot, job=None):
+    policy = cached_policy('gpu_exclusions.json')
+    entry = next((item for item in policy.get('fm_author_ood_workers', [])
+                  if item.get('host') == host and item.get('gpu') == int(gpu) and
+                  item.get('slot') == slot), None)
+    if entry is None:
+        return False
+    if job is None:
+        return True
+    if (job.get('queue_scope') != 'ood_author_task_v2' or
+            job.get('model_kind') != 'fm' or
+            job.get('task') not in entry.get('tasks', ())):
+        return False
+    return job.get('entrypoint') in entry.get('entrypoints', ())
+
+
+def fm_priority_slot(host, gpu, slot, job=None):
+    policy = cached_policy('gpu_exclusions.json')
+    entry = next((item for item in policy.get('fm_priority_workers', [])
+                  if item.get('host') == host and item.get('gpu') == int(gpu) and
+                  item.get('slot') == slot), None)
+    if entry is None:
+        return False
+    if job is None:
+        return True
+    if job.get('entrypoint') != entry.get('entrypoint', 'run_unified_paper_ctc.py') or \
+            job.get('task') != entry.get('task', 'cell_tracking'):
+        return False
+    models = {item['model'] for item in cached_policy('config.json').get('models', [])
+              if item.get('kind') == 'fm'}
+    return job.get('model') in models
+
+
+def excluded(host,gpu,slot=None,job=None):
+    if (fm_author_ood_slot(host, gpu, slot, job) or
+            fm_priority_slot(host, gpu, slot, job) or
+            (host == 'deepcad' and int(gpu) in DEEP_CAD_SCALE_SLOTS and
+         slot == DEEP_CAD_SCALE_SLOTS[int(gpu)] and job is None) or
+            deepcad_scale_slot(host,gpu,slot,job)):
+        return False
     # Pending queues can inspect thousands of tasks in a pass. Reading this
     # shared NFS file for every candidate creates a metadata storm. New child
     # processes still read fresh policy at their own admission boundary.

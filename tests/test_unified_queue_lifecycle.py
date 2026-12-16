@@ -24,6 +24,34 @@ def wait_for(predicate, timeout=35):
 
 
 class QueueLifecycleTests(unittest.TestCase):
+    def test_recover_only_old_empty_ownerless_claims(self):
+        sys.path.insert(0, str(ROOT / 'scripts'))
+        import watch_unified_paper as watcher
+        with tempfile.TemporaryDirectory() as directory:
+            old_out = watcher.OUT
+            watcher.OUT = Path(directory)
+            try:
+                locks = watcher.OUT / 'locks'
+                states = watcher.OUT / 'states'
+                locks.mkdir()
+                states.mkdir()
+                old = locks / 'old.claimdir'
+                recent = locks / 'recent.claimdir'
+                occupied = locks / 'occupied.claimdir'
+                for claim in (old, recent, occupied):
+                    claim.mkdir()
+                (occupied / 'partial.tmp').write_text('in progress')
+                past = time.time() - 360
+                os.utime(old, (past, past))
+                os.utime(occupied, (past, past))
+                watcher.recover()
+                self.assertFalse(old.exists())
+                self.assertTrue(recent.exists())
+                self.assertTrue(occupied.exists())
+                self.assertEqual(len(list((watcher.OUT / 'recovered_locks').glob('old.claimdir.*'))), 1)
+            finally:
+                watcher.OUT = old_out
+
     def test_fleet_finds_stopped_worker_without_heartbeat(self):
         sys.path.insert(0, str(ROOT / 'scripts'))
         import watch_unified_native_fleet as fleet

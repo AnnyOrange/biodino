@@ -12,8 +12,8 @@ from audit_reproduce_hs6_l5_5tb_old_macro_20260924 import score
 
 ROOT = Path(__file__).resolve().parents[1]
 ARCHIVE = ROOT / "outputs/02_eval_runs/old_v3_protocol_union/results.csv"
-CURVE = ROOT / "outputs/00_reports/hs6_l5_5tb_task_peak_curves_20260914"
-OUT = ROOT / "outputs/00_reports/hs6_l_1tb_vs_5tb_old_protocol_20260924"
+CURVE = ROOT / "outputs/00_reports/1tb_5tb_curves_reproduction_202609/hs6_l5_5tb_task_peak_curves_20260914"
+OUT = ROOT / "outputs/00_reports/1tb_5tb_curves_reproduction_202609/hs6_l_1tb_vs_5tb_old_protocol_20260924"
 FAMILIES = ("classification", "regression", "retrieval", "clustering", "segmentation", "detection")
 EXPECTED = dict(classification=25, regression=4, retrieval=4, clustering=4, segmentation=8, detection=3)
 

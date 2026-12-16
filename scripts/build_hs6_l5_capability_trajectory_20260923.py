@@ -30,7 +30,7 @@ def parse_args() -> argparse.Namespace:
     p.add_argument(
         "--out-dir",
         type=Path,
-        default=REPO / "outputs/00_reports/hs6_l5_capability_trajectory_20260923",
+        default=REPO / "outputs/00_reports/5tb_l_gram_capability_202609/hs6_l5_capability_trajectory_20260923",
     )
     return p.parse_args()
 

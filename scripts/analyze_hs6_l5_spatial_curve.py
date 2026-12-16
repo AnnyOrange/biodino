@@ -17,10 +17,10 @@ from scipy.stats import spearmanr
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_CURVE = ROOT / "outputs/00_reports/hs6_l5_label_free_spatial_curve_20260911"
+DEFAULT_CURVE = ROOT / "outputs/00_reports/5tb_l_gram_capability_202609/hs6_l5_label_free_spatial_curve_20260911"
 NON_DENSE = (
     ROOT
-    / "outputs/00_reports/hs6_l5_nondense_peak_audit_20260911/common33_rank_curve.csv"
+    / "outputs/00_reports/5tb_l_gram_capability_202609/hs6_l5_nondense_peak_audit_20260911/common33_rank_curve.csv"
 )
 RXRX3 = (
     ROOT

@@ -54,7 +54,7 @@ def main():
     ap.add_argument("--base", default="L")
     ap.add_argument("--max-train", type=int, default=40000)
     ap.add_argument("--out", type=Path,
-                    default=REPO / "outputs/00_reports/hs6_l5_directional_decodability_20260923")
+                    default=REPO / "outputs/00_reports/5tb_l_gram_capability_202609/hs6_l5_directional_decodability_20260923")
     a = ap.parse_args(); a.out.mkdir(parents=True, exist_ok=True)
     A, B = a.anchor, a.base
     rep = {}

@@ -22,7 +22,7 @@ from dinov3.eval.bio_segmentation.model_utils import load_dinov3_backbone
 REPO = Path("/mnt/huawei_deepcad/dinov3")
 CHECKPOINT_ROOT = REPO / "outputs/02_eval_inputs/hs6_l_5t_every_05m_20260907"
 TRAIN_CONFIG = REPO / "outputs/01_training_runs/HS6_L_robust_biosafe256_gb1024_lr1e4_wu3_tw30_nosig_e15_5tb_mix1m03_5tv107_8x5090zxr_20260907/config.yaml"
-REPORT_MANIFEST = REPO / "outputs/00_reports/hs6_l5_5tb_task_peak_curves_20260914/input_manifest.json"
+REPORT_MANIFEST = REPO / "outputs/00_reports/1tb_5tb_curves_reproduction_202609/hs6_l5_5tb_task_peak_curves_20260914/input_manifest.json"
 
 
 def parse_args() -> argparse.Namespace:

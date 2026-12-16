@@ -16,7 +16,7 @@ from pathlib import Path
 
 ROOT = Path("/mnt/huawei_deepcad/dinov3")
 S = Path("/tmp/cooldown_scores")
-OUT = ROOT / "outputs/00_reports/scaling_plateau_cooldown_20261013"
+OUT = ROOT / "outputs/00_reports/scaling_law/scaling_plateau_cooldown_20261013"
 CLS_METRIC = defaultdict(lambda: "balanced_accuracy", {"chestmnist": "macro_auc"})
 REG_METRIC = defaultdict(lambda: "r2", {"bbbc013": "compound_mean_r2"})
 

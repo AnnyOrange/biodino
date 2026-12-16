@@ -13,7 +13,7 @@ import time
 
 
 ROOT = Path('/mnt/huawei_deepcad/dinov3')
-REPORT = ROOT / 'outputs/00_reports/l20tb_domain_7b_baseline_20261018'
+REPORT = ROOT / 'outputs/00_reports/20tb_l_methods_202610/l20tb_domain_7b_baseline_20261018'
 STATE = REPORT / 'approved_l_transfer_state.json'
 HOST = '5090-hxw-xzj'
 MERGED = '/home/xzj/storage/merged'

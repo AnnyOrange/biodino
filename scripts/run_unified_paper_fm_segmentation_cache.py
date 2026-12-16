@@ -16,7 +16,8 @@ def main():
     torch.set_num_threads(2);torch.manual_seed(0);np.random.seed(0)
     model=cell['model'];ds=cell['dataset'];split=cell['split'];settings=cell['input_spec'];root=Path(cell['cell'])
     # Initialize the published backbone before OpenCV-backed dataset imports.
-    if model in ['distillpath','morphem','genbio_pathfm','openpath']:
+    from new_fm_adapters_20261125 import NEW_MODELS as _ADAPTED  # every adapter-registered model (2026-11-26)
+    if model in ['distillpath','morphem','genbio_pathfm','openpath'] or model in _ADAPTED:
         from run_new_fm_v4_segmentation_20261016 import NewDenseExtractor
         extractor=NewDenseExtractor(model);layer_record={'requested_layers':'last','resolved_layers':'last','input_adaptation':'Published224px backbone normalization; final patch map; same established new-FM adapter'}
     else:

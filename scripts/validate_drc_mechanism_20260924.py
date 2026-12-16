@@ -21,7 +21,7 @@ from sklearn.preprocessing import StandardScaler
 
 REPO = Path('/mnt/huawei_deepcad/dinov3')
 BANKS = REPO / 'outputs/02_eval_runs/hs6_l5_early_late_coexistence_v4_3090_20260921'
-OUT = REPO / 'outputs/00_reports/gram_replacement_design_20260924/stage_a/refined_controls'
+OUT = REPO / 'outputs/00_reports/5tb_l_gram_capability_202609/gram_replacement_design_20260924/stage_a/refined_controls'
 ROLES = {'E': ('early', 12687), 'M': ('middle', 20007), 'L': ('late', 29279)}
 
 

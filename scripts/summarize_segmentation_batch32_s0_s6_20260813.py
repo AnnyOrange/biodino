@@ -10,7 +10,7 @@ from pathlib import Path
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-REPORT_ROOT = REPO_ROOT / "outputs/00_reports/segmentation_batch32_s0s6_audit_20260813"
+REPORT_ROOT = REPO_ROOT / "outputs/00_reports/eval_datasets_protocol_audits/segmentation_batch32_s0s6_audit_20260813"
 DATASETS = (
     "bbbc038",
     "cellpose",

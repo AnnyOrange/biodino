@@ -21,7 +21,7 @@ RUNS = {
     "anchor7807": "HS6_L5_ck20007_official_gram_a7807_u488_gb64_4x3090qi_screen_20260911",
     "anchor17079": "HS6_L5_ck20007_official_gram_a17079_u488_gb64_4x3090qi_anchor_ablation_20260911",
 }
-SPATIAL_ROOT = ROOT / "outputs/00_reports/hs6_l5_official_gram_spatial_u488_20260911"
+SPATIAL_ROOT = ROOT / "outputs/00_reports/5tb_l_gram_capability_202609/hs6_l5_official_gram_spatial_u488_20260911"
 SPATIAL_FILES = {
     "control": "control",
     "anchor7807": "official",
@@ -39,7 +39,7 @@ ANCHOR_CLASS_ROOT = ROOT / (
     "outputs/02_eval_runs/hs6_l5_official_gram_a17079_u488_peak_tasks_20260911"
 )
 DATA_ROOT = ROOT / "outputs/02_eval_inputs/formal_v3/rxrx3-core"
-OUTPUT_ROOT = ROOT / "outputs/00_reports/hs6_l5_gram_anchor_ablation_20260911"
+OUTPUT_ROOT = ROOT / "outputs/00_reports/5tb_l_gram_capability_202609/hs6_l5_gram_anchor_ablation_20260911"
 
 CLASS_GROUPS = ("nct", "cp3", "peak7", "bbbc048")
 CLASS_DATASETS = (

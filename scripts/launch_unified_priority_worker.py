@@ -20,7 +20,7 @@ def main():
     parser.add_argument('--queue', required=True)
     parser.add_argument('--slot', required=True)
     args = parser.parse_args()
-    if args.host_label == '5090-lyx-xr' or excluded(args.host_label, args.gpu):
+    if args.host_label == '5090-lyx-xr' or excluded(args.host_label, args.gpu, slot=args.slot):
         parser.error('GPU reserved by user')
     queue = OUT / args.queue
     if queue.parent != OUT or not queue.is_file() or not json.loads(queue.read_text()).get('tasks'):

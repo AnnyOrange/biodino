@@ -25,7 +25,7 @@ TRAIN_ROOT = (
 )
 EVAL_ROOT = ROOT / "outputs/02_eval_runs"
 GAP_ROOT = EVAL_ROOT / "s6b_fixed1m_compute_full_gapfill_20260723"
-OUT = ROOT / "outputs/00_reports/s6b_fixed1m_full_compute_scaling_20260723"
+OUT = ROOT / "outputs/00_reports/splus_recipe_search/s6_extensions/s6b_fixed1m_full_compute_scaling"
 OLD_TABLE = ROOT / "outputs/03_comparisons/splus_random_data_scaling_e15/CANONICAL_verified_table.csv"
 
 CHECKPOINTS = ((3899, 15), (5199, 20), (6499, 25), (7799, 30))

@@ -34,6 +34,8 @@ MODELS = {
     "genbio_pathfm": BENCH / "Pathology_FM/GenBio-PathFM",
     "openpath": BENCH / "Pathology_FM/OpenPath",
 }
+from new_fm_adapters_20261125 import NEW_MODELS, build_adapter  # noqa: E402  (2026-11-25 additions)
+MODELS.update(NEW_MODELS)
 V4 = json.loads((ROOT / "Evaluation Rules/protocol_v4.json").read_text())
 V4_LINEAR_DATASETS = tuple(dict.fromkeys(
     dataset
@@ -51,7 +53,12 @@ class NewEncoder:
         path = MODELS[name]
         self.crop_size = 224
         self.resize_size = 256
-        if name == "distillpath":
+        self.adapter = None
+        if name in NEW_MODELS:
+            self.adapter = build_adapter(name)
+            self.model = self.adapter.model
+            self.mean, self.std = self.adapter.mean, self.adapter.std
+        elif name == "distillpath":
             import timm
             from safetensors.torch import load_file
 
@@ -102,15 +109,18 @@ class NewEncoder:
             else:
                 image = image[:3]
         height, width = image.shape[-2:]
-        scale = self.resize_size / min(height, width)
-        new_height = max(self.crop_size, round(height * scale))
-        new_width = max(self.crop_size, round(width * scale))
+        native = getattr(getattr(self, "adapter", None), "native_input_size", None)  # musk_native384 control only
+        factor = native / 224 if native else 1
+        crop_size, final_size = round(self.crop_size * factor), native or 224
+        scale = self.resize_size * factor / min(height, width)
+        new_height = max(crop_size, round(height * scale))
+        new_width = max(crop_size, round(width * scale))
         image = F.interpolate(image[None], size=(new_height, new_width), mode="bilinear", align_corners=False, antialias=True)[0]
-        top = (new_height - self.crop_size) // 2
-        left = (new_width - self.crop_size) // 2
-        image = image[:, top:top + self.crop_size, left:left + self.crop_size]
-        if self.crop_size != 224:
-            image = F.interpolate(image[None], size=(224, 224), mode="bilinear", align_corners=False, antialias=True)[0]
+        top = (new_height - crop_size) // 2
+        left = (new_width - crop_size) // 2
+        image = image[:, top:top + crop_size, left:left + crop_size]
+        if crop_size != final_size:
+            image = F.interpolate(image[None], size=(final_size, final_size), mode="bilinear", align_corners=False, antialias=True)[0]
         return image
 
     @torch.inference_mode()

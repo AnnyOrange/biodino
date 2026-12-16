@@ -42,7 +42,9 @@ def make_encoder(spec,dataset,size,resize):
 def main():
  from unified_paper_gpu_admission import reserve_for_current_command
  reserve_for_current_command()
- p=argparse.ArgumentParser();p.add_argument('--model',required=True);p.add_argument('--dataset',required=True);p.add_argument('--cache-only',action='store_true');a=p.parse_args()
+ p=argparse.ArgumentParser();p.add_argument('--model',required=True);p.add_argument('--dataset',required=True);p.add_argument('--cache-only',action='store_true');p.add_argument('--diagnostic-pretraining-overlap',action='store_true');a=p.parse_args()
+ if a.diagnostic_pretraining_overlap and (a.model,a.dataset)!=('openpath','pcam'):
+  raise ValueError('Pretraining-overlap diagnostic is limited to OpenPath/PCam')
  cfg=json.loads((OUT/'config.json').read_text());spec=next(m for m in cfg['models'] if m['model']==a.model)
  fingerprints=dict(cfg.get('source_fingerprints',{}).get(a.dataset,{}));input_proof=cfg.get('global_input_proofs',{}).get(a.dataset);verified_stats={};proof={}
  if input_proof:
@@ -56,7 +58,9 @@ def main():
  if a.dataset in UNSUPPORTED_OFFICIAL_SPLIT_DATASETS:raise ValueError('Open-set task requires its existing retrieval/classification evaluator')
  if a.dataset not in NATIVE_TEST_SPLIT_DATASETS and a.dataset not in GROUP_SPLIT_DATASETS:raise ValueError('No verified native or grouped split for this entry')
  torch.set_num_threads(2);np.random.seed(0);torch.manual_seed(0)
- out=OUT/'results'/a.model/'global'/a.dataset;out.mkdir(parents=True,exist_ok=True);target=out/'component_result.json'
+ out=(OUT/'diagnostics'/'openpath_pcam_pretraining_overlap' if a.diagnostic_pretraining_overlap
+      else OUT/'results'/a.model/'global'/a.dataset)
+ out.mkdir(parents=True,exist_ok=True);target=out/'component_result.json'
  if target.exists():return
  size=resolve_image_size(a.dataset,'best',224);resize=resolve_dataset_resize_size(a.dataset,size,0)
  if a.cache_only:
@@ -141,5 +145,8 @@ def main():
   'feature_readout':'final CLS + patch mean; documented no-CLS native fallback','prediction_path':str(pp),'sample_manifest':str(mp),
   'split_sha256':hashlib.sha256(json.dumps(manifest,sort_keys=True).encode()).hexdigest(),'image_size':size,'resize_size':resize,'feature_inference_microbatch':microbatch,'observed_inference_batches':sorted(inference_batches),'inference_oom_backoffs':oom_backoffs,'group_note':group_note,
   'feature_cache':str(out),'checkpoint_selection':'fixed predeclared checkpoint','resident_input_proof':input_proof}
+ if a.diagnostic_pretraining_overlap:
+  row.update(result_scope='pipeline_diagnostic_only',pretraining_test_overlap=True,
+             independent_generalization=False,exclude_from_rankings_and_significance_tests=True)
  tmp=target.with_suffix('.tmp');tmp.write_text(json.dumps(row,indent=2)+'\n');tmp.replace(target);print('COMPLETE',json.dumps(row),flush=True)
 if __name__=='__main__':main()

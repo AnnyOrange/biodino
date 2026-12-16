@@ -1,0 +1,154 @@
+#!/usr/bin/env python3
+"""High-resolution stage for the current best H+ (user 2026-11-13): "在现有数据集上直接开 384 和 512，像 DINO 一样，还是跑 20TB，
+在目前的 H+ best 上继续跑，直接 8 卡".
+
+Base: E_mt3_lw5weights full DCP state 18639 (three-teacher lw5 cooldown, 74.59 six-family E20 = best tested H+ point).
+Recipe = the E arm config with only these changes:
+  * crops: global [384, 512] at ratio [0.5, 0.5] (DINOv3 high-res adaptation style, mixed per batch), local 112, no Gram;
+    same 20TB shards (512x512 tiles), same global/local scale ranges and augmentation;
+  * pure SSL (DINO + iBOT + KoLeo): external distillation off (teachers are fixed-resolution);
+  * schedule: optim.lr 1e-5 (base schedule value at 18640 = ~1e-5, no warm-up, cf. official 1.25e-5), then the usual
+    cooldown override from 18640 over 4880 updates: lr -> 1e-6 linearly, momentum -> 1, teacher temperature frozen;
+  * layout 8 GPUs x 32 x accumulation 4 = 1024, 256 images per micro-step (= E); full activation checkpointing for the 4x tokens.
+    If the first attempt OOMs before any state past the fork is saved, the micro-batch is halved (accumulation doubled) once more
+    down to 8; never after a save (that would change the Sinkhorn/KoLeo groups mid-run).
+  * full state + EMA export every 976 updates (19615, 20591, 21567, 22543, 23519); all states kept (max_to_keep null).
+
+Waits until E4880 and F4880 are both complete and every GPU has >= MIN_FREE MiB free.  STOP file: no (re)launch.
+Never restarts after SIGKILL/SIGTERM (user kill) and never deletes a checkpoint.
+"""
+import fcntl, json, os, subprocess, time
+from pathlib import Path
+
+from omegaconf import OmegaConf
+
+WS = Path('/mnt/huawei_deepcad/dinov3/outputs/01_training_runs/hplus_cls_fork_20261109')
+BASE_CFG = WS / 'arms/E_mt3_lw5weights/arm_config.yaml'
+SRC_STATE = WS / 'arms/E_mt3_lw5weights/ckpt/18639'
+ARM = 'HR_E18639_g384_512'
+OUT = WS / 'arms' / ARM
+FORK, LENGTH, PERIOD = 18639, 4880, 976
+FINAL = FORK + LENGTH                      # last update index 23519
+PY = '/home/lxy/miniconda3/envs/dinov3/bin/python'
+PORT, MIN_FREE = 29975, 29000
+LOG, STATE = WS / 'supervisor_zxr_HR.log', WS / 'supervisor_zxr_HR_state.json'
+
+
+def log(m):
+    with LOG.open('a') as f:
+        f.write(f"{time.strftime('%FT%TZ', time.gmtime())} {m}\n")
+
+
+def make_config(mb):
+    cfg = OmegaConf.load(BASE_CFG)
+    cfg.train.output_dir = str(OUT)
+    cfg.train.batch_size_per_gpu = mb
+    cfg.optim.gradient_accumulation_steps = 1024 // (8 * mb)
+    assert 8 * mb * cfg.optim.gradient_accumulation_steps == 1024
+    cfg.train.checkpointing = True
+    cfg.train.checkpointing_full = True
+    cfg.train.max_updates = FINAL + 1
+    cfg.crops.global_crops_size = [384, 512]
+    cfg.crops.local_crops_size = [112, 112]
+    cfg.crops.global_local_crop_pairs_ratios = [0.5, 0.5]
+    cfg.crops.gram_teacher_crops_size = [None, None]
+    cfg.external_distill = OmegaConf.create(dict(enabled=False))
+    if 'joint_teacher' in cfg:
+        cfg.joint_teacher.enabled = False
+    cfg.optim.lr = 1.0e-5
+    cfg.optim.cooldown = OmegaConf.create(dict(enabled=True, start_iteration=FORK + 1, length=LENGTH, shape='linear',
+                                               lr_final=None, momentum_final=None, wd_mode='continue', teacher_temp_mode='freeze'))
+    cfg.checkpointing.period = PERIOD
+    cfg.checkpointing.max_to_keep = None
+    cfg.checkpointing.sharded = True
+    cfg.checkpointing.save_final = True
+    cfg.checkpointing.period_origin_iteration = FORK
+    cfg.evaluation.eval_period_iterations = PERIOD
+    OUT.mkdir(parents=True, exist_ok=True)
+    OmegaConf.save(cfg, OUT / 'arm_config.yaml')
+    return cfg
+
+
+def states():
+    d = OUT / 'ckpt'
+    return sorted(int(p.name) for p in d.iterdir() if p.name.isdigit()) if d.is_dir() else []
+
+
+def complete(arm, final):
+    d = WS / 'arms' / arm / 'ckpt'
+    return d.is_dir() and (d / str(final)).is_dir()
+
+
+def gpus_free():
+    r = subprocess.run(['nvidia-smi', '--query-gpu=memory.free', '--format=csv,noheader,nounits'], capture_output=True, text=True)
+    free = [int(x) for x in r.stdout.split()]
+    return len(free) == 8 and min(free) >= MIN_FREE, free
+
+
+def link_fork():
+    dst = OUT / 'ckpt' / str(FORK)
+    if dst.exists():
+        return
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    subprocess.run(['cp', '-rl', str(SRC_STATE), str(dst)], check=True)       # NFS: hard links, no copy
+    for f in SRC_STATE.iterdir():
+        assert os.stat(f).st_ino == os.stat(dst / f.name).st_ino, f
+
+
+def launch(attempt):
+    env = dict(os.environ, CUDA_VISIBLE_DEVICES='0,1,2,3,4,5,6,7', PYTHONPATH=str(WS / 'code'), PYTHONUNBUFFERED='1',
+               OMP_NUM_THREADS='4', OPENBLAS_NUM_THREADS='1', MKL_NUM_THREADS='1', MALLOC_ARENA_MAX='4',
+               PYTORCH_ALLOC_CONF='expandable_segments:True', TORCH_NCCL_ASYNC_ERROR_HANDLING='1')
+    cmd = [PY, '-m', 'torch.distributed.run', '--nnodes=1', '--nproc_per_node=8', '--master_addr=127.0.0.1', f'--master_port={PORT}',
+           'dinov3/train/train.py', '--config-file', str(OUT / 'arm_config.yaml'), '--output-dir', str(OUT), '--seed', '0']
+    if states() == [FORK]:
+        cmd += ['--expected-start-iteration', str(FORK + 1)]
+    logf = (OUT / f'attempt_{attempt}.log').open('a')
+    p = subprocess.Popen(cmd, cwd=str(WS / 'code'), env=env, stdout=logf, stderr=subprocess.STDOUT, start_new_session=True)
+    return p, OUT / f'attempt_{attempt}.log'
+
+
+def main():
+    lock = open(WS / 'supervisor_zxr_HR.lock', 'w')
+    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    st = json.loads(STATE.read_text()) if STATE.exists() else dict(mb=32, attempts=0, failures=0)
+    log(f'supervisor start state={st}')
+    waiting_logged = False
+    while True:
+        if (WS / 'STOP_HR').exists():
+            log('STOP_HR present: exit'); return
+        if complete(ARM, FINAL):
+            log('complete'); return
+        ready = complete('E4880_mt3_lw5weights', 21471) and complete('F4880_mt3_phis_w0p6', 21471)
+        ok, free = gpus_free()
+        if not (ready and ok):
+            if not waiting_logged:
+                log(f'waiting: E4880/F4880 complete={ready} free={free}'); waiting_logged = True
+            time.sleep(120); continue
+        waiting_logged = False
+        make_config(st['mb'])
+        link_fork()
+        st['attempts'] += 1
+        STATE.write_text(json.dumps(st))
+        p, lf = launch(st['attempts'])
+        log(f"started attempt {st['attempts']} pid={p.pid} mb={st['mb']} from {max(states())}")
+        rc = p.wait()
+        text = lf.read_text(errors='ignore')
+        log(f"attempt {st['attempts']} exited rc={rc} states={states()}")
+        if rc == 0 and complete(ARM, FINAL):
+            log('complete'); return
+        if rc in (-9, -15, 137, 143) or 'got signal: 15' in text or 'got signal: 9' in text:
+            log('killed by a signal (user?): not restarting'); return
+        if 'OutOfMemoryError' in text:
+            if states() == [FORK] and st['mb'] > 8:
+                st['mb'] //= 2; STATE.write_text(json.dumps(st))
+                log(f"OOM before any save: micro-batch -> {st['mb']} (accumulation {1024 // (8 * st['mb'])})"); continue
+            log('OOM after a save (or at mb 8): not restarting'); return
+        st['failures'] += 1; STATE.write_text(json.dumps(st))
+        if st['failures'] >= 3:
+            log('3 failures: giving up'); return
+        time.sleep(120)
+
+
+if __name__ == '__main__':
+    main()

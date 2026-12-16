@@ -33,8 +33,8 @@ CK8199_ROOT = (
 CK8199_OOD_ROOT = (
     ROOT / "outputs/02_eval_runs/splus_fixed_compute_full_ck8199_20260723/random_100"
 )
-S6_REPORT = ROOT / "outputs/00_reports/s6b_fixed1m_full_compute_scaling_20260723"
-OUT = ROOT / "outputs/00_reports/splus_fixed1m_full_compute_scaling_20260723"
+S6_REPORT = ROOT / "outputs/00_reports/splus_recipe_search/s6_extensions/s6b_fixed1m_full_compute_scaling"
+OUT = ROOT / "outputs/00_reports/splus_recipe_search/final_and_scaling/fixed1m_full_compute_scaling"
 
 CHECKPOINTS = (1024, 2049, 4099, 6149, 8199, 10249, 12299, 15374)
 SELECTED_CHECKPOINT = 8199

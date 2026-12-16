@@ -38,6 +38,9 @@ def model_for(spec,classes):
 def fit(spec,manifest,seed,lr,directory,*,dataset_factory=None,model_factory=None,evaluator=None):
  directory.mkdir(parents=True,exist_ok=True);seed_all(seed)
  model=(model_factory or model_for)(spec,manifest['classes'])
+ if manifest['dataset'].lower() in ('bbbc041','rsna_pneumonia'):
+  from dinov3.eval.eval_ood.spatial_adapter import CommonFieldBackbone
+  model.backbone.body.backbone=CommonFieldBackbone(model.backbone.body.backbone)
  dataset_factory=dataset_factory or NativeDetectionDataset;evaluator=evaluator or evaluate
  train=dataset_factory(manifest,'train');val=dataset_factory(manifest,'val');val.classes=manifest['classes']
  generator=torch.Generator().manual_seed(seed)
@@ -78,15 +81,21 @@ def fit(spec,manifest,seed,lr,directory,*,dataset_factory=None,model_factory=Non
 
 def main():
  from unified_paper_gpu_admission import reserve_for_current_command
+ p=argparse.ArgumentParser();p.add_argument('--model',required=True);p.add_argument('--dataset',choices=['bccd','bbbc041'],required=True);p.add_argument('--seed',type=int,choices=range(5),required=True);p.add_argument('--author-task-v1',action='store_true');a=p.parse_args()
+ admission=None
+ if a.dataset=='bbbc041':
+  if not a.author_task_v1:p.error('BBBC041 requires --author-task-v1 and explicit project-metric admission')
+  from unified_ood_task_protocol import PROTOCOL,admit
+  admission=admit('bbbc041_detection',a.model)
  reserve_for_current_command()
- p=argparse.ArgumentParser();p.add_argument('--model',required=True);p.add_argument('--dataset',choices=['bccd','bbbc041'],required=True);p.add_argument('--seed',type=int,choices=range(5),required=True);a=p.parse_args()
  torch.set_num_threads(2);cfg=json.loads((OUT/'native_detection_config.json').read_text());spec=next(m for m in json.loads((OUT/'config.json').read_text())['models'] if m['model']==a.model)
  if spec['kind']!='biodino':
   import unified_paper_native_backbone  # Import before fit resets the training RNG.
  source=Path(cfg['manifests'][a.dataset]['path'].replace('/mnt/huawei_deepcad/dinov3',str(ROOT)));assert sha256(source)==cfg['manifests'][a.dataset]['sha256'];manifest=json.loads(source.read_text())
  from unified_paper_resident_native_inputs import verify_resident_inputs
  verify_resident_inputs(a.dataset,source,manifest)
- out=OUT/'results'/a.model/'native_box'/a.dataset;out.mkdir(parents=True,exist_ok=True);seedout=out/f'seed{a.seed}';seedout.mkdir(exist_ok=True);target=seedout/'component_result.json'
+ result_root=OUT/'author_task_v2/results' if a.dataset=='bbbc041' else OUT/'results'
+ out=result_root/a.model/'native_box'/a.dataset;out.mkdir(parents=True,exist_ok=True);seedout=out/f'seed{a.seed}';seedout.mkdir(exist_ok=True);target=seedout/'component_result.json'
  if target.exists():return
  selected=out/'selected_recipe.json'
  if not selected.exists():
@@ -112,11 +121,11 @@ def main():
  model,history,state=fit(spec,manifest,a.seed,lr,directory)
  test=NativeDetectionDataset(manifest,'test');test.classes=manifest['classes'];prediction=seedout/'test_predictions.pth';metrics=evaluate(model,test,prediction)
  row={'model':a.model,'checkpoint':spec['checkpoint'],'dataset':a.dataset,'task':'box_detection','fold':'fixed','seed':a.seed,'required_seeds':5,
-  'protocol':cfg['protocol_id'],'metrics':metrics,'selection':str(selected),'selection_sha256':sha256(selected),'selected_learning_rate':lr,
+  'protocol':PROTOCOL if admission else cfg['protocol_id'],'task_protocol':cfg['protocol_id'],'task_admission':admission,'author_task':True if admission else None,'official_evaluation_protocol':False if admission else None,'metric_source':'project_coco_ap' if admission else None,'metrics':metrics,'selection':str(selected),'selection_sha256':sha256(selected),'selected_learning_rate':lr,
   'epochs':10,'batch_size':2,'optimizer':'SGD','momentum':.9,'weight_decay':.0005,'scheduler':'StepLR step3 gamma0.1','head':'shared frozen-encoder FasterRCNN, projection256/RPN/RoI',
   'manifest':str(source),'manifest_sha256':sha256(source),'prediction_path':str(prediction),'prediction_sha256':sha256(prediction),'head_state':str(state),
   'head_state_sha256':sha256(state),'seed_semantics':cfg['seed_semantics'],'training_history':history,
-  'input_adaptation':'Published FM normalization and channels; common stride16 feature grid; new4 published224 encoder input; own DINO original native512/1024 input; no label-coordinate changes',
+  'input_adaptation':('Common full padded detector field resized224 for every encoder, published normalization, common stride16 grid; no label-coordinate changes' if admission else 'Historical native detector input policy'),
   'grouping':manifest['grouping'],'limitation':manifest['limitation'],'peak_gpu_allocated_mib':torch.cuda.max_memory_allocated()/2**20}
  dump(target,row);print('COMPLETE NATIVE BOX',a.model,a.dataset,a.seed,metrics,flush=True)
 

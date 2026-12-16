@@ -14,8 +14,8 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 
-OUT = Path('outputs/00_reports/20260708_taskwise_fm_figures_vertical_white')
-BENCH = Path('outputs/00_reports/benchmark_results_summary.csv')
+OUT = Path('outputs/00_reports/early_benchmarks_202606_07/20260708_taskwise_fm_figures_vertical_white')
+BENCH = Path('outputs/00_reports/early_benchmarks_202606_07/benchmark_results_summary.csv')
 OUT.mkdir(parents=True, exist_ok=True)
 
 MODEL_KEYS = {

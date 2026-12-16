@@ -516,7 +516,7 @@ def parse_args() -> argparse.Namespace:
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )
     parser.add_argument("--eval-root", default="outputs/02_eval_runs")
-    parser.add_argument("--reports-dir", default="outputs/00_reports")
+    parser.add_argument("--reports-dir", default="outputs/00_reports/early_benchmarks_202606_07")
     parser.add_argument("--prefix", default="benchmark")
     return parser.parse_args()
 

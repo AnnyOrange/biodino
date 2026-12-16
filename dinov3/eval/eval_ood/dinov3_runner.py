@@ -301,8 +301,8 @@ def _cryo_metrics(features: np.ndarray, metas: list[dict[str, Any]], *, seed: in
     out.update({f"cryo_retrieval_{k}": v for k, v in retrieval_metrics(features, project_class_labels).items()})
     out.update({f"cryo_cluster_{k}": v for k, v in clustering_metrics(features, project_class_labels, seed=seed).items()})
 
-    # The Cryo-IEF paper uses 0.7/0.3 quality tiers. Keep the middle tier out of
-    # binary AUROC/AP so the metric focuses on clear good-vs-junk particles.
+    # Historical diagnostic: these class-level scores are proxy labels, not
+    # independent Cryo-IEF particle-quality ground truth.
     mask = np.isfinite(quality) & ((quality >= 0.7) | (quality <= 0.3))
     if mask.any():
         q_labels = (quality[mask] >= 0.7).astype(np.int64)
@@ -367,6 +367,8 @@ def run_one(args) -> dict[str, Any]:
             channel_policy_seed=args.channel_policy_seed,
         )
     row: dict[str, Any] = {
+        "protocol": "historical-ood-proxy-diagnostic-v1",
+        "official_author_task": False,
         "model": model_name,
         "checkpoint": str(checkpoint),
         "train_config": str(args.train_config),
@@ -511,6 +513,7 @@ def run_one(args) -> dict[str, Any]:
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(description="DINOv3 frozen-feature OOD benchmark for X-ray, cryo-EM, and diffractive SIM.")
     parser.add_argument("--model-name", required=True)
+    parser.add_argument("--legacy-diagnostic", action="store_true", help="Explicitly run non-author proxy metrics only")
     parser.add_argument("--ckpt-root", required=True)
     parser.add_argument("--ckpt-iter", required=True)
     parser.add_argument("--train-config", required=True)
@@ -560,6 +563,8 @@ def main(argv=None) -> int:
     os.chdir(DINOV3_ROOT)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s", handlers=[logging.StreamHandler(sys.stdout)])
     args = parse_args(argv)
+    if not args.legacy_diagnostic:
+        raise SystemExit("This runner computes historical proxy metrics, not Cryo-IEF or PXCT author tasks. Use scripts/run_unified_ood_author_task.py.")
     run_one(args)
     return 0
 

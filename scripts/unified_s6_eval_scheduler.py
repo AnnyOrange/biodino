@@ -318,7 +318,7 @@ def main() -> None:
     args = parse_args()
     model = args.model
     config = MODEL_CONFIG[model]
-    status_root = REPO_ROOT / f"outputs/00_reports/s6_unified_eval_scheduler_20260809/{model}"
+    status_root = REPO_ROOT / f"outputs/00_reports/splus_recipe_search/s6_extensions/unified_eval_scheduler/{model}"
     log_root = REPO_ROOT / f"outputs/auto_eval_logs/unified_s6_{model}_20260809"
     status_root.mkdir(parents=True, exist_ok=True)
     log_root.mkdir(parents=True, exist_ok=True)

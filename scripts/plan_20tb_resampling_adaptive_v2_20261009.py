@@ -13,7 +13,7 @@ import pyarrow.parquet as pq
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = Path('/mnt/deepcad_nfs/deepcad_100t/final-data/20TB_takeover_20260922_2350/route2_strict_pathology_20260923')
-OUT = ROOT / 'outputs/00_reports/20tb_resampling_adaptive_v2_plan_20261009'
+OUT = ROOT / 'outputs/00_reports/20tb_l_methods_202610/20tb_resampling_adaptive_v2_plan_20261009'
 
 
 def bounded_project_weights(raw_target, baseline):

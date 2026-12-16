@@ -8,6 +8,7 @@ REMOTE_ROOT='/data/xuzijing/l20tb_selected29_dense_20261021/unified_paper'
 REMOTE_OUT=REMOTE_ROOT+'/outputs/02_eval_runs/unified_paper'
 PY='/data/xuzijing/eval_envs/hs6_protocol_v2/bin/python'
 MODELS=['biodino_20tb_rebalanced_best','biodino_20tb_residual_best']
+PAUSE=OUT/'USER_LYX_L_EVAL_PAUSED'
 SYNC_CHILDREN={}
 SYNC_CHILDREN_LOCK=threading.Lock()
 
@@ -184,6 +185,11 @@ print(json.dumps(dict(states=states,reservations=reservations,gpus=cards,gpu_pro
     return json.loads(result.stdout)
 
 def run():
+    if PAUSE.exists():
+        write(OUT/'states/ai_branch_manager.json',
+              {'pid':os.getpid(),'updated':time.time(),'status':'paused_by_user',
+               'remote_root':REMOTE_ROOT})
+        return
     snapshot=remote_snapshot();mirror=OUT/'remote_mirror'/HOST;mirror.mkdir(parents=True,exist_ok=True)
     for remote_path,data in snapshot.get('cache_completions',{}).items():
         local=Path(remote_path.replace(REMOTE_OUT,str(OUT)));local.parent.mkdir(parents=True,exist_ok=True)

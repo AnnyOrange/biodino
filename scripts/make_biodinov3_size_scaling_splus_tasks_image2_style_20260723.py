@@ -13,7 +13,7 @@ import numpy as np
 
 
 ROOT = Path(".")
-OUT = ROOT / "outputs/00_reports/20260708_taskwise_fm_figures_vertical_white"
+OUT = ROOT / "outputs/00_reports/early_benchmarks_202606_07/20260708_taskwise_fm_figures_vertical_white"
 COMMON = ROOT / "outputs/03_comparisons/7b_vs_hplus_l_b_splus_compare_20260616/task_summary_common_best.csv"
 PER_BEST = ROOT / "outputs/03_comparisons/2026-7-1-test-overall/per_dataset_best.csv"
 ALL_SUMMARY = Path("/mnt/huawei_deepcad/benchmark_model/benchmark_runs/_summary_20260527/all_summary_rows.csv")

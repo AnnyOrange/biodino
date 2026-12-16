@@ -11,6 +11,7 @@ ROOT=Path(__file__).resolve().parents[1];sys.path[:0]=[str(ROOT),str(ROOT/'scrip
 from run_unified_paper_ood import inputs,sha,write_json
 from dinov3.eval.eval_ood.metrics import id_vs_ood_knn
 OUT=ROOT/'outputs/02_eval_runs/unified_paper';REPORT=ROOT/'outputs/00_reports/hs0_hs6_1tb_5tb_fm14_20260924'
+FM_OOD_PAUSE=OUT/'USER_FM_OOD_PAUSED.json'
 SELECTION=ROOT/'outputs/02_eval_inputs/formal_v4/fm18_ood_group_selection_v3.json'
 REVISION='cyclops_raw_float_percentile_0p5_99p5_v2';SPLIT='source_stratified_fov_disjoint_v3'
 
@@ -41,6 +42,7 @@ def run(model_filter=None):
  models=json.loads((OUT/'config.json').read_text())['models']
  if model_filter:models=[m for m in models if m['model']==model_filter]
  for model in models:
+  if FM_OOD_PAUSE.exists() and model['kind']=='fm':continue
   name=model['model'];old=OUT/'results'/name/'ood_inputfix_v2';target=OUT/'results'/name/'ood_groupfix_v3'
   for task in ['xray','cryo']:
    rawpath=old/f'{task}_result.json';dst=target/f'{task}_result.json'
@@ -62,7 +64,7 @@ def run(model_filter=None):
     for prefix in ['id_features',f'{task}_features']:
      link=target/(prefix+ext)
      if not link.exists():os.link(old/link.name,link)
-   write_json(dst,{**raw,'metrics':metrics,'prediction_path':str(prediction),'selection':str(SELECTION),'split_revision':SPLIT,
+   write_json(dst,{**raw,'protocol':'historical-source-discrimination-diagnostic-v1','official_author_task':False,'metrics':metrics,'prediction_path':str(prediction),'selection':str(SELECTION),'split_revision':SPLIT,
     'test_ids_sha256':sha(rows),'previous_result':str(rawpath),'previous_result_sha256':hashlib.sha256(rawpath.read_bytes()).hexdigest(),
     'feature_reuse':'Exact v2 corrected cached embeddings; only FOV-group reference/test assignment and kNN scores recomputed. No encoder or OOD population changes.',
     'statistics_status':'pending_group_bootstrap','host':socket.gethostname(),'pid':os.getpid()})
@@ -71,7 +73,12 @@ def run(model_filter=None):
  write_json(OUT/'states'/('ood_groupfix_v3_'+model_filter+'.json' if model_filter else 'ood_groupfix_v3.json'),{'host':socket.gethostname(),'pid':os.getpid(),'updated':time.time(),'completed':len(completed),'expected':len(models)*2,'waiting':waiting,'bank':len(bank),'test':len(test),'selection':str(SELECTION)})
 
 def main():
- p=argparse.ArgumentParser();p.add_argument('--watch',action='store_true');p.add_argument('--model');a=p.parse_args()
+ p=argparse.ArgumentParser();p.add_argument('--watch',action='store_true');p.add_argument('--model');p.add_argument('--legacy-source-diagnostic',action='store_true');a=p.parse_args()
+ if not a.legacy_source_diagnostic:
+  print('Historical OOD source scoring disabled; use run_unified_ood_author_task.py',flush=True)
+  if a.watch:
+   while True:time.sleep(60)
+  return
  with (OUT/'locks'/('ood_groupfix_v3_'+a.model+'.lock' if a.model else 'ood_groupfix_v3.lock')).open('a') as f:
   fcntl.flock(f,fcntl.LOCK_EX|fcntl.LOCK_NB)
   while True:

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Matched formal v4 OOD, shared native data and scorer, all frozen encoders."""
+"""Historical ID-vs-modality source discrimination diagnostic only."""
 from __future__ import annotations
 import argparse, csv, fcntl, hashlib, json, logging, os, socket, sys, time
 from pathlib import Path
@@ -128,8 +128,6 @@ def encode(ds, encoder, target, identity_hash, batch_size, workers):
     return a.astype(np.float32)
 
 def main():
-    from unified_paper_gpu_admission import reserve_for_current_command
-    reserve_for_current_command()
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--model',required=True)
     p.add_argument('--task', choices=['xray','cryo'],required=True)
@@ -140,7 +138,12 @@ def main():
     p.add_argument('--preflight',action='store_true')
     p.add_argument('--input-fix-v2',action='store_true',help='Correct raw floating CyclOps normalization; retain exact selected IDs')
     p.add_argument('--group-fix-v3',action='store_true',help='Score directly on the shared source/FOV-disjoint bank and test members')
+    p.add_argument('--legacy-source-diagnostic',action='store_true',help='Explicitly reproduce historical source discrimination; never an author-task score')
     a = p.parse_args()
+    if not a.legacy_source_diagnostic:
+        p.error('Historical X-ray/Cryo source discrimination is not an author task. Use run_unified_ood_author_task.py.')
+    from unified_paper_gpu_admission import reserve_for_current_command
+    reserve_for_current_command()
     torch.set_num_threads(2)
     key=f'{a.model}__ood__{a.task}'+('__groupfix_v3' if a.group_fix_v3 else '__inputfix_v2' if a.input_fix_v2 else '')
     legacy=OUT/'results'/a.model/'ood'
@@ -227,7 +230,7 @@ def main():
                         'checkpoint':checkpoint,'dataset':a.task,'task':'ood','fold':'group_fixed' if a.group_fix_v3 else 'fixed','seed':'not_applicable',
                         'true_label':int(y),'score':float(s)})
             prediction.with_suffix('.tmp').replace(prediction)
-            write_json(result, {'protocol':'bio-eval-union-v4/formal-ood','model':a.model,'checkpoint':checkpoint,
+            write_json(result, {'protocol':'historical-source-discrimination-diagnostic-v1','official_author_task':False,'model':a.model,'checkpoint':checkpoint,
                 'dataset':a.task,'metrics':metrics,'seed_applicable':False,'test_ids_sha256':sha(rows),
                 'selection':str(selection_path),'prediction_path':str(prediction),'adaptation':adaptation,
                 'split_revision':'source_stratified_fov_disjoint_v3' if a.group_fix_v3 else 'legacy_image_random_v2',

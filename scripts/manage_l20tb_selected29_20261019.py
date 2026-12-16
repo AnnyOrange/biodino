@@ -20,7 +20,7 @@ SNAPSHOT = Path('/mnt/huawei_deepcad/dinov3_l20tb_selected29_snapshot_20261019')
 SELECTED = ROOT / 'plot/fig2/hs6_l5_5tb_selected29_gram_nogram_20260924/selected_29_datasets.csv'
 REFERENCE = ROOT / 'outputs/02_eval_inputs/shared_fleet_reference_20260930/corrected_campaign_manifest.json'
 PYTHON = '/mnt/huawei_deepcad/eval_envs/retest_20260918_v2/bin/python'
-CONTROL = ROOT / 'outputs/00_reports/l20tb_domain_7b_baseline_20261018'
+CONTROL = ROOT / 'outputs/00_reports/20tb_l_methods_202610/l20tb_domain_7b_baseline_20261018'
 RUNS = ROOT / 'outputs/01_training_runs'
 FAMILIES = dict(classification=16, regression=2, retrieval=4, clustering=2, segmentation=5)
 

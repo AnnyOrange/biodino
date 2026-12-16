@@ -25,7 +25,7 @@ def main():
     subprocess.run([PYTHON, '-u', str(ROOT / 'scripts/preflight_20tb_source_sampler_20261009.py'),
                     '--manifest', str(INDEX / 'manifest.json')], check=True, cwd=ROOT)
     assert json.loads((INDEX / 'manifest.json').read_text())['status'] == 'PASS'
-    audit = ROOT / 'outputs/00_reports/20tb_resampling_adaptive_v2_plan_20261009/actual_source_index'
+    audit = ROOT / 'outputs/00_reports/20tb_l_methods_202610/20tb_resampling_adaptive_v2_plan_20261009/actual_source_index'
     audit.mkdir(exist_ok=True)
     for path in INDEX.iterdir():
         if path.suffix in {'.json', '.csv', '.parquet'}:

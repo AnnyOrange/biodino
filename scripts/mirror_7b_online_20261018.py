@@ -12,7 +12,7 @@ import shlex
 import subprocess
 import time
 
-ROOT = Path('/mnt/huawei_deepcad/dinov3/outputs/00_reports/l20tb_domain_7b_baseline_20261018')
+ROOT = Path('/mnt/huawei_deepcad/dinov3/outputs/00_reports/20tb_l_methods_202610/l20tb_domain_7b_baseline_20261018')
 TRAIN = '/home/xzj/storage/merged/vit7b_20tb_recovered249_20261018'
 DEST = '/data/xuzijing/cooldown_20261013_eval/7b_20tb_nogram_recovered249_20261018/eval'
 PY = '/home/xzj/miniconda3/envs/dinov3/bin/python'

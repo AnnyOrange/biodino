@@ -10,7 +10,7 @@ import subprocess
 import time
 
 
-REPORT = Path('/mnt/huawei_deepcad/dinov3/outputs/00_reports/l20tb_domain_7b_baseline_20261018')
+REPORT = Path('/mnt/huawei_deepcad/dinov3/outputs/00_reports/20tb_l_methods_202610/l20tb_domain_7b_baseline_20261018')
 STATE = REPORT / 'seven_b_batch1024_switch_state.json'
 HOST = '5090-hxw-xzj'
 PYTHON = '/home/xzj/miniconda3/envs/dinov3/bin/python'

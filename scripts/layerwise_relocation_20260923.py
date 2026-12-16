@@ -79,7 +79,7 @@ def main():
     ap.add_argument("--cache", type=Path,
                     default=REPO / "outputs/02_eval_cache/hs6_l5_layerwise_20260923")
     ap.add_argument("--out", type=Path,
-                    default=REPO / "outputs/00_reports/hs6_l5_layerwise_relocation_20260923")
+                    default=REPO / "outputs/00_reports/5tb_l_gram_capability_202609/hs6_l5_layerwise_relocation_20260923")
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True); a.cache.mkdir(parents=True, exist_ok=True)
     layers = [int(x) for x in a.layers.split(",")]

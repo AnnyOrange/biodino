@@ -35,12 +35,17 @@ def prepare():
  return cfg
 
 def main():
- p=argparse.ArgumentParser();p.add_argument('--model');p.add_argument('--prepare',action='store_true');a=p.parse_args();cfg=prepare()
+ p=argparse.ArgumentParser();p.add_argument('--model');p.add_argument('--prepare',action='store_true');p.add_argument('--project-defined',action='store_true');a=p.parse_args()
+ if not a.prepare and not a.project_defined:p.error('FILM age classification is a project-defined task; pass --project-defined explicitly')
+ if not a.prepare:
+  from unified_ood_task_protocol import PROTOCOL,admit
+  admit('film_age',a.model)
+ cfg=prepare()
  if a.prepare:print(cfg['split_counts']);return
  from unified_paper_gpu_admission import reserve_for_current_command
  reserve_for_current_command();torch.set_num_threads(2)
  spec=next(m for m in json.loads((OUT/'config.json').read_text())['models'] if m['model']==a.model)
- root=OUT/'results'/a.model/'film_age';root.mkdir(parents=True,exist_ok=True);target=root/'component_result.json'
+ root=OUT/'author_task_v2/supplemental_results'/a.model/'film_age';root.mkdir(parents=True,exist_ok=True);target=root/'component_result.json'
  if target.exists():return
  data_root=Path(os.environ.get('UNIFIED_PAPER_BENCHMARK_ROOT','/mnt/huawei_deepcad/benchmark'))/'ood/ood_classification/datasets/FILM'
  packed_images=None
@@ -87,6 +92,8 @@ def main():
   truth=data['test'][1];pred=scores.argmax(1);metric={'balanced_accuracy':float(balanced_accuracy_score(truth,pred)),'accuracy':float(accuracy_score(truth,pred)),'macro_f1':float(f1_score(truth,pred,average='macro',zero_division=0))}
   prediction=dst.parent/'predictions.json';dump(prediction,{'sample_id':data['test'][2],'group_id':data['test'][2],'y_true':truth.tolist(),'y_pred':pred.tolist(),'probabilities':scores.tolist()})
   dump(dst.parent/'history.json',history);torch.save({'head':beststate,'scaler_mean':scaler.mean_,'scaler_scale':scaler.scale_},dst.parent/'head.pth')
-  result={'model':a.model,'checkpoint':spec['checkpoint'],'dataset':'film_age','task':'classification','seed':seed,'metrics':metric,'selected_epoch':bestepoch,'validation_score':best,'prediction_path':str(prediction),'protocol':cfg['protocol'],'manifest':str(INPUT),'manifest_sha256':sha(INPUT),'n_train':len(ty),'n_val':len(vx),'n_test':len(ex),'host':socket.gethostname(),'pid':os.getpid()};dump(dst,result);results.append(result);print('REAL FIT COMPLETE',a.model,seed,metric,flush=True)
- dump(target,{'model':a.model,'checkpoint':spec['checkpoint'],'dataset':'film_age','protocol':cfg['protocol'],'manifest':str(INPUT),'manifest_sha256':sha(INPUT),'metrics':{m:float(np.mean([r['metrics'][m] for r in results])) for m in results[0]['metrics']},'sd':{m:float(np.std([r['metrics'][m] for r in results],ddof=1)) for m in results[0]['metrics']},'seeds':results,'completed_seeds':len(results),'required_seeds':5,'host':socket.gethostname(),'pid':os.getpid()})
+  result={'model':a.model,'checkpoint':spec['checkpoint'],'dataset':'film_age','task':'classification','official_author_task':False,'seed':seed,'metrics':metric,'selected_epoch':bestepoch,'validation_score':best,'prediction_path':str(prediction),'protocol':PROTOCOL,'task_protocol':cfg['protocol'],'task_admission':admit('film_age',a.model),'manifest':str(INPUT),'manifest_sha256':sha(INPUT),'n_train':len(ty),'n_val':len(vx),'n_test':len(ex),'host':socket.gethostname(),'pid':os.getpid()};dump(dst,result);results.append(result);print('REAL FIT COMPLETE',a.model,seed,metric,flush=True)
+ dump(target,{'model':a.model,'checkpoint':spec['checkpoint'],'dataset':'film_age','official_author_task':False,'protocol':PROTOCOL,'task_protocol':cfg['protocol'],'task_admission':admit('film_age',a.model),'manifest':str(INPUT),'manifest_sha256':sha(INPUT),'metrics':{m:float(np.mean([r['metrics'][m] for r in results])) for m in results[0]['metrics']},'sd':{m:float(np.std([r['metrics'][m] for r in results],ddof=1)) for m in results[0]['metrics']},'seeds':results,'completed_seeds':len(results),'required_seeds':5,'host':socket.gethostname(),'pid':os.getpid()})
+ # Features are reproducible and no longer needed once all five seeds are saved.
+ cache.unlink(missing_ok=True);meta.unlink(missing_ok=True)
 if __name__=='__main__':main()

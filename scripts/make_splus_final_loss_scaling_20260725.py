@@ -17,7 +17,7 @@ from scipy.optimize import curve_fit
 
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "outputs/00_reports/splus_final_alpha_cd_seed0_20260724/loss"
+OUT = ROOT / "outputs/00_reports/splus_recipe_search/final_and_scaling/final_alpha_cd_seed0/loss"
 WINDOW = 200
 FIXED_COMPUTE_CHECKPOINT = 8199
 CHECKPOINTS = (1024, 2049, 4099, 6149, 8199, 10249, 12299, 15374)

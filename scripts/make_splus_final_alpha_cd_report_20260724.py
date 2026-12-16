@@ -19,7 +19,7 @@ import numpy as np
 
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "outputs/00_reports/splus_final_alpha_cd_seed0_20260724"
+OUT = ROOT / "outputs/00_reports/splus_recipe_search/final_and_scaling/final_alpha_cd_seed0"
 
 C_RAW = ROOT / "outputs/01_training_runs/S6sigreg005_rgb_robust_biosafe256_b1024_officialprec_lr1e-4_wu2_e15_local5090_20260716"
 C_TRAIN = ROOT / "outputs/01_training_runs/SplusFinal_s6_sigreg005_a075_fixed1m_compute_seed0_20260724"

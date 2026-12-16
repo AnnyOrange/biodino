@@ -9,7 +9,7 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = ROOT / 'outputs/02_eval_runs/screening45_8k_20261024'
-HISTORY = ROOT / 'outputs/00_reports/l20tb_domain_7b_baseline_20261018/curves_20261019'
+HISTORY = ROOT / 'outputs/00_reports/20tb_l_methods_202610/l20tb_domain_7b_baseline_20261018/curves_20261019'
 EVAL = ROOT / 'outputs/01_training_runs/cooldown_20261013/eval_root'
 MM = 'segmentation/multimodal_cellseg'
 

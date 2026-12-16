@@ -21,6 +21,7 @@ from dinov3.eval import bio_benchmark
 from dinov3.eval.bio_detection.center_probe import InstanceCenterDataset, PatchFeatureModel
 from dinov3.eval.bio_frozen_eval import run_classification
 from dinov3.eval.bio_frozen_eval.datasets import (
+    BBBC005RegressionDataset,
     CoNICCellCountRegressionDataset,
     LIVECellCountRegressionDataset,
 )
@@ -306,6 +307,14 @@ class BioEvalOrchestrationTests(unittest.TestCase):
             self.assertEqual(label, 11)
             self.assertEqual(site_id, "query-site")
 
+    def test_bbbc005_count_comes_from_cell_count_field(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name in ("SIMCEPImages_A01_C10_F1_s01_w1.TIF", "SIMCEPImages_C02_C5_F7_s01_w1.TIF"):
+                (root / name).touch()
+            dataset = BBBC005RegressionDataset(root)
+            self.assertEqual([sample.target for sample in dataset.samples], [10.0, 5.0])
+
     def test_count_regression_loaders_preserve_the_counted_region(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -327,7 +336,7 @@ class BioEvalOrchestrationTests(unittest.TestCase):
                 live_root / "data/images/example.png"
             )
             (live_root / "livecell_cell_count.csv").write_text(
-                "split,image_path,cell_count\ntrain,images/example.png,23\n"
+                "split,image_id,image_path,cell_count\ntrain,1,images/example.png,23\n"
             )
             image, target, _path = LIVECellCountRegressionDataset(live_root, "train")[0]
             self.assertEqual(image.size, (6, 6))

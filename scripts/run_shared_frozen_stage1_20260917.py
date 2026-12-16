@@ -88,8 +88,9 @@ def verify_campaign_source(manifest):
 def identities(dataset, split):
     import numpy as np
     if hasattr(dataset, 'samples'):
+        label_type = float if getattr(dataset, 'target_transform', None) is not None else int
         records = [(str(s.image_path), float(s.target)) if hasattr(s,'image_path')
-                   else (str(s[0]), int(s[1])) for s in dataset.samples]
+                   else (str(s[0]), label_type(s[1])) for s in dataset.samples]
         labels = np.asarray([row[1] for row in records])
     elif hasattr(dataset, 'index'):
         records = [(str(dataset.files[fi])+f':{ri}', int(dataset.labels[i]))

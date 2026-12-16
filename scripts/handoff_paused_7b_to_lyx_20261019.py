@@ -11,7 +11,7 @@ import subprocess
 import time
 
 
-REPORT = Path('/mnt/huawei_deepcad/dinov3/outputs/00_reports/l20tb_domain_7b_baseline_20261018')
+REPORT = Path('/mnt/huawei_deepcad/dinov3/outputs/00_reports/20tb_l_methods_202610/l20tb_domain_7b_baseline_20261018')
 STATE = REPORT / 'paused_7b_lyx_handoff_state.json'
 HXW = '5090-hxw-xzj'
 LYX = '5090-lyx-xr'

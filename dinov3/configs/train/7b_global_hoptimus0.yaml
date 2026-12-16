@@ -1,0 +1,23 @@
+# Overlay only: merge into the actual 7B run's archived training config.
+# prepare_7b_global_distillation.py supplies the manifest and fork iteration.
+external_distill:
+  enabled: true
+  mode: global_recovery
+  teacher_manifest: ???
+  teacher_name: hoptimus0
+  teachers: []
+  teacher_chunk_size: 2
+  global_readout: cls
+  cls_weight: 1.0
+  patchmean_weight: 0.0
+  patch_weight: 0.0
+  loss_weight: 1.0
+  ridge: 0.1
+  momentum: 0.98
+  warmup: 32
+  solve_every: 8
+  resume_origin_iteration: ???
+  start_update: ???
+  ramp_updates: 256
+joint_teacher:
+  enabled: false

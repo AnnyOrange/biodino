@@ -3,7 +3,7 @@ import csv
 import matplotlib.pyplot as plt
 import numpy as np
 
-OUT = Path('outputs/00_reports/20260708_taskwise_fm_figures_vertical_white')
+OUT = Path('outputs/00_reports/early_benchmarks_202606_07/20260708_taskwise_fm_figures_vertical_white')
 OUT.mkdir(parents=True, exist_ok=True)
 BG='#FFFFFF'; TEXT='#1E2522'; GRID='#E5E5E5'
 COLORS = {'S+':'#EDB28E','B':'#D594C5','L':'#EF443B','H+':'#AEB6BC','7B':'#79CDBF'}

@@ -44,7 +44,7 @@ def main():
     ap.add_argument("--ks", default="8,32,128,512,1024,2048")
     ap.add_argument("--max-train", type=int, default=40000)
     ap.add_argument("--out", type=Path,
-                    default=REPO / "outputs/00_reports/hs6_l5_spectral_truncation_20260923")
+                    default=REPO / "outputs/00_reports/5tb_l_gram_capability_202609/hs6_l5_spectral_truncation_20260923")
     a = ap.parse_args(); a.out.mkdir(parents=True, exist_ok=True)
     ks = [int(x) for x in a.ks.split(",")]
     rep = {}

@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 GROUP = ROOT / 'outputs/01_training_runs/hs6_l_20tb_v2_recovery_fork38063_20261009'
-OUT = ROOT / 'outputs/00_reports/20tb_resampling_adaptive_v2_plan_20261009'
+OUT = ROOT / 'outputs/00_reports/20tb_l_methods_202610/20tb_resampling_adaptive_v2_plan_20261009'
 BASE = ROOT / 'outputs/01_training_runs/HS6_L_robust_biosafe256_gb1024_lr1e4_wu3_tw30_nosig_e61x4098_20tb_route2_mix009_021_0604_0096_8x5090zxr_20260924'
 
 

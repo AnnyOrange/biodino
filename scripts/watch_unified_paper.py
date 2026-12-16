@@ -16,14 +16,20 @@ def alive(host,pid):
  except subprocess.TimeoutExpired:return True
 
 def recover():
- claims=[];hosts={};children_by_owner={}
+ claims=[];orphaned=[];hosts={};children_by_owner={}
  for p in (OUT/'states').glob('worker_*.json'):
   state=load(p)
   if state.get('child_pid'):children_by_owner.setdefault((state.get('host'),state.get('pid')),[]).append(state['child_pid'])
  for claim in (OUT/'locks').glob('*.claimdir'):
   owner=claim/'owner.json'
   try:raw=os.readlink(claim)if claim.is_symlink()else owner.read_text();d=json.loads(raw)
-  except (FileNotFoundError,json.JSONDecodeError):continue
+  except FileNotFoundError:
+   try:
+    if claim.is_dir() and not claim.is_symlink() and time.time()-claim.stat().st_mtime>300 and not any(claim.iterdir()):
+     orphaned.append((claim,claim.stat().st_mtime_ns))
+   except FileNotFoundError:pass
+   continue
+  except json.JSONDecodeError:continue
   pids={p for p in [d['pid'],d.get('child_pid'),*children_by_owner.get((d['host'],d['pid']),[])] if p}
   hosts.setdefault(d['host'],set()).update(pids);claims.append((claim,raw,d,pids))
  def inspect(item):
@@ -45,6 +51,13 @@ def recover():
   archive=OUT/'recovered_locks';archive.mkdir(exist_ok=True)
   claim.rename(archive/f'{claim.name}.{time.time_ns()}')
   print('recovered dead owner',d,flush=True)
+ for claim,mtime in orphaned:
+  try:
+   if claim.stat().st_mtime_ns!=mtime or (claim/'owner.json').exists() or any(claim.iterdir()):continue
+   archive=OUT/'recovered_locks';archive.mkdir(exist_ok=True)
+   claim.rename(archive/f'{claim.name}.{time.time_ns()}')
+   print('recovered empty ownerless claim',claim.name,flush=True)
+  except FileNotFoundError:continue
 
 def load(path):
  for attempt in range(3):
@@ -189,7 +202,7 @@ def top_up():
   def peak(job):
    return max(2048.,float(job.get('min_free_mib',8192))-.20*card['total_mib'],float(job.get('expected_peak_mib',0)),observed.get(f"{job['model']}::{job.get('task','ood')}",{}).get('peak_observed_mib',0)*1.15)
   added=False
-  for name in ['rxrx1_retrieval_queue.json','rxrx3_retrieval_queue.json','hpa_retrieval_queue.json','retrieval_queue.json','segmentation_queue.json','segmentation_cache_queue.json','native_detection_queue.json','detection_queue.json','global_queue.json','film_queue.json','bone_age_queue.json','nucls_queue.json','rsna_queue.json','bbbc038_official_queue.json','ctc_queue.json']:
+  for name in ['cryo_pose_author_v2_queue.json','rxrx1_retrieval_queue.json','rxrx3_retrieval_queue.json','hpa_retrieval_queue.json','retrieval_queue.json','segmentation_queue.json','segmentation_cache_queue.json','native_detection_queue.json','detection_queue.json','global_queue.json','film_queue.json','bone_age_queue.json','nucls_queue.json','rsna_queue.json','bbbc038_official_queue.json','ctc_queue.json']:
    if name not in queue_tasks:queue_tasks[name]=load(OUT/name).get('tasks',[])
    ready=next((j for j in queue_tasks[name] if (not j.get('allowed_hosts') or host in j['allowed_hosts']) and card['total_mib']-card['used_mib']>=j['min_free_mib'] and card['used_mib']+loading_reserve+peak(j)<=limit_fraction*card['total_mib'] and ready_on_disk(j)),None)
    if ready is None:continue

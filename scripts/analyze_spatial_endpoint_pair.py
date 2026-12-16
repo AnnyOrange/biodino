@@ -15,9 +15,9 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_ROOT = (
     ROOT
-    / "outputs/00_reports/hs6_l5_label_free_spatial_curve_20260911/paired_endpoint"
+    / "outputs/00_reports/5tb_l_gram_capability_202609/hs6_l5_label_free_spatial_curve_20260911/paired_endpoint"
 )
-CURVE_ROOT = ROOT / "outputs/00_reports/hs6_l5_label_free_spatial_curve_20260911"
+CURVE_ROOT = ROOT / "outputs/00_reports/5tb_l_gram_capability_202609/hs6_l5_label_free_spatial_curve_20260911"
 EARLY_STEP = 7807
 LATE_STEP = 23911
 BOOTSTRAP_SAMPLES = 50_000

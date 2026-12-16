@@ -8,7 +8,7 @@ import shlex
 import subprocess
 import time
 
-CONTROL = Path('/mnt/huawei_deepcad/dinov3/outputs/00_reports/l20tb_domain_7b_baseline_20261018')
+CONTROL = Path('/mnt/huawei_deepcad/dinov3/outputs/00_reports/20tb_l_methods_202610/l20tb_domain_7b_baseline_20261018')
 SOURCE = '/home/xzj/storage/merged/cooldown_20261013/20tb_distill_cooldown_len4880_lw2_rebal/eval'
 DEST = '/data/xuzijing/cooldown_20261013_eval/l20tb_rebal_resumed20261018/eval'
 POINTS = (77591, 78567, 79543)

@@ -61,7 +61,7 @@ def main() -> int:
     )
     parser.add_argument(
         "--output-dir",
-        default="outputs/00_reports/external_foundation_gapfill_20260723",
+        default="outputs/00_reports/eval_datasets_protocol_audits/external_foundation_gapfill_20260723",
     )
     args = parser.parse_args()
 

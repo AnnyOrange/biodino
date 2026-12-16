@@ -104,6 +104,8 @@ def prepare():
 
 def train(dataset, seed):
     run = ROOT / f'{dataset}_seed{seed}'
+    if (run / 'USER_TRAINING_STOPPED.json').exists():
+        return 0
     plan = json.loads((run / 'plan.json').read_text())
     env = dict(os.environ, CUDA_VISIBLE_DEVICES=plan['gpus'], PYTHONPATH=str(REPO),
                PYTHONUNBUFFERED='1', OMP_NUM_THREADS='4',
@@ -116,6 +118,8 @@ def train(dataset, seed):
     fcntl.flock(run_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     failures = 0
     while failures < 3:
+        if (run / 'USER_TRAINING_STOPPED.json').exists():
+            return 0
         checkpoints = [int(p.parent.name) for p in (run / 'ckpt').glob('*/checkpoint.pth')]
         latest = max(checkpoints, default=-1)
         if latest >= plan['target_updates'] - 1:
@@ -129,6 +133,8 @@ def train(dataset, seed):
         with (run / 'console.log').open('a') as log:
             child = subprocess.Popen(cmd, cwd=REPO, env=env, stdout=log, stderr=subprocess.STDOUT)
             code = child.wait()
+        if (run / 'USER_TRAINING_STOPPED.json').exists():
+            return 0
         if code == 0 and (run / f'ckpt/{plan["target_updates"]-1}/checkpoint.pth').is_file():
             continue
         failures += 1
@@ -420,7 +426,7 @@ def supervise():
             desired=[('eval', ['eval-controller'])]
             for dataset,seed,gpus in JOBS:
                 run=ROOT/f'{dataset}_seed{seed}'
-                if (run/'BATCH_SWITCH_IN_PROGRESS').exists():continue
+                if (run/'BATCH_SWITCH_IN_PROGRESS').exists() or (run/'USER_TRAINING_STOPPED.json').exists():continue
                 if dataset=='1tb' and seed==2:
                     first=ROOT/'1tb_seed1/status.json'
                     if not first.exists() or json.loads(first.read_text()).get('status')!='COMPLETE':continue

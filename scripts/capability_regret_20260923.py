@@ -39,9 +39,9 @@ REPO = Path("/mnt/huawei_deepcad/dinov3")
 def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--trajectory", type=Path,
-                   default=REPO / "outputs/00_reports/hs6_l5_capability_trajectory_20260923/trajectory_long.csv")
+                   default=REPO / "outputs/00_reports/5tb_l_gram_capability_202609/hs6_l5_capability_trajectory_20260923/trajectory_long.csv")
     p.add_argument("--out-dir", type=Path,
-                   default=REPO / "outputs/00_reports/hs6_l5_capability_trajectory_20260923")
+                   default=REPO / "outputs/00_reports/5tb_l_gram_capability_202609/hs6_l5_capability_trajectory_20260923")
     p.add_argument("--window", type=int, default=5, help="smoothing width in checkpoints (odd)")
     p.add_argument("--min-coverage", type=int, default=60)
     p.add_argument("--exclude-families", default="ood",

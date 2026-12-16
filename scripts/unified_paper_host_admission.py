@@ -16,7 +16,18 @@ DIRECTORY = Path('/tmp') / f'dinov3-host-admission-{os.getuid()}'
 
 
 def expected_peak(entry):
-    return (96 if 'ctc' in entry else 32) * GIB
+    if entry == 'run_unified_paper_lc25000_grouped.py':
+        return 16 * GIB
+    # Spheroid streams one 46x256x256 patch; frozen feature files are loaded
+    # one at a time, with no DataLoader/process pool. 16 GiB includes L loader
+    # copies, CUDA host workspace and the bounded volume decoder.
+    if entry == 'run_unified_paper_spheroid.py':
+        return 16 * GIB
+    if entry in ('run_unified_paper_nucls.py', 'run_unified_paper_rsna.py'):
+        return 24 * GIB
+    # Observed live CTC parents on qi/zxr peak below 36 GiB; retain 40 GiB
+    # per process plus the separate 20% host reserve.
+    return (40 if 'ctc' in entry else 32) * GIB
 
 
 def evaluators():
@@ -27,8 +38,17 @@ def evaluators():
                 continue
             args = (proc / 'cmdline').read_bytes().split(b'\0')
             entry = next((os.fsdecode(x).rsplit('/', 1)[-1] for x in args
-                          if x.rsplit(b'/', 1)[-1].startswith(b'run_unified_paper_')
+                          if (x.rsplit(b'/', 1)[-1].startswith(b'run_unified_paper_')
+                              or x.rsplit(b'/', 1)[-1] == b'run_ood_author_probe.py')
                           and x.endswith(b'.py')), None)
+            if entry is None and any(
+                    os.fsdecode(x).endswith('/mnt/liyixin22/fm/scripts/run_task.py')
+                    for x in args):
+                try:
+                    index = args.index(b'--entrypoint')
+                    entry = os.fsdecode(args[index + 1])
+                except (ValueError, IndexError):
+                    continue
             if entry is None:
                 continue
             stat = (proc / 'stat').read_text().rsplit(')', 1)[1].split()
@@ -46,8 +66,15 @@ def budget(total, available, rows, reservations, pid, peak):
     floor = max(8 * GIB, total * .20)
     active = {p: r for p, r in rows.items() if p != pid and
               reservations.get(str(p), {}).get('status') != 'waiting'}
-    outstanding = sum(max(0, reservations.get(str(p), {}).get('peak',
-                         expected_peak(r['entry'])) - r['rss']) for p, r in active.items())
+    outstanding = 0
+    for p, r in active.items():
+        saved = reservations.get(str(p), {}).get('peak', expected_peak(r['entry']))
+        # Apply revised defaults to existing reservations without changing jobs.
+        if ('ctc' in r['entry'] and saved >= 40 * GIB) or (
+                r['entry'] in ('run_unified_paper_nucls.py', 'run_unified_paper_rsna.py')
+                and saved == 32 * GIB):
+            saved = expected_peak(r['entry'])
+        outstanding += max(0, saved - r['rss'])
     own_rss = rows.get(pid, {}).get('rss', 0)
     fits = available - outstanding - max(0, peak - own_rss) >= floor
     return fits and len(active) < 32, dict(available_gib=round(available / GIB, 2),

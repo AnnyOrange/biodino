@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 EVAL_ROOT = ROOT / "outputs/02_eval_runs/s6_best_n_protocol_20260813"
-REPORT_ROOT = ROOT / "outputs/00_reports/s6_best_n_protocol_20260813"
+REPORT_ROOT = ROOT / "outputs/00_reports/splus_recipe_search/s6_extensions/best_n_protocol"
 
 CLASSIFICATION = (
     "bbbc048-cellcycle",

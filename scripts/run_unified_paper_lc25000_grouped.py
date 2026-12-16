@@ -14,6 +14,7 @@ from dinov3.eval.bio_frozen_eval.group_keys import LC25000_GROUPS_SHA256, group_
 from dinov3.eval.bio_frozen_eval.make_group_splits import group_split_indices, load_split
 from dinov3.eval.bio_frozen_eval.probes import run_classification_probe_split
 from dinov3.eval.bio_frozen_eval.registry import build_dataset
+from unified_paper_resident_retrieval_inputs import canonical_path
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "outputs/02_eval_runs/unified_paper"
@@ -96,9 +97,10 @@ def main():
         assert np.array_equal(pack["labels"], labels)
         features = pack["features"].astype(np.float32)
     assert features.shape[0] == 25000 and np.isfinite(features).all()
-    dataset, task = build_dataset("lc25000", "train", None, None, benchmark_root="/mnt/huawei_deepcad/benchmark")
+    dataset, task = build_dataset("lc25000", "train", None, None,
+                                  benchmark_root=os.environ.get("UNIFIED_PAPER_BENCHMARK_ROOT", "/mnt/huawei_deepcad/benchmark"))
     assert task == "classification"
-    assert [str(path) for path, _ in dataset.samples] == sample_ids
+    assert [canonical_path(path) for path, _ in dataset.samples] == sample_ids
     train, test = group_split_indices("lc25000", dataset)
     groups = np.asarray(group_keys("lc25000", dataset))
     assert len(set(groups[train]) & set(groups[test])) == 0

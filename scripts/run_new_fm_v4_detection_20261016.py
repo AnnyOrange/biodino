@@ -24,7 +24,7 @@ class NewSpatialBackbone(torch.nn.Module):
         self.native_patch_size = 14 if name == "openpath" else 16
         self.input_mean = (0.485, 0.456, 0.406)
         self.input_std = (0.229, 0.224, 0.225)
-        self.embed_dim = {"distillpath": 384, "morphem": 1152, "genbio_pathfm": 4608, "openpath": 1536}[name]
+        self.embed_dim = {"distillpath": 384, "morphem": 1152, "genbio_pathfm": 4608, "openpath": 1536}.get(name) or self.encoder.adapter.embed_dim  # new_fm_adapters_20261125
 
     @torch.inference_mode()
     def get_intermediate_layers(self, images: torch.Tensor, n=1, reshape=True, **kwargs):
@@ -37,6 +37,15 @@ class NewSpatialBackbone(torch.nn.Module):
         mean = images.new_tensor(self.input_mean).view(1, 3, 1, 1)
         std = images.new_tensor(self.input_std).view(1, 3, 1, 1)
         pixels = (images * std + mean).clamp(0, 1)
+        if getattr(self.encoder, "adapter", None) is not None:  # new_fm_adapters_20261125
+            adapter = self.encoder.adapter
+            _, tokens, (grid_h, grid_w) = adapter.tokens(adapter.preprocess(pixels))
+            spatial = tokens.transpose(1, 2).reshape(len(images), -1, grid_h, grid_w)
+            shrink = 224 / (adapter.native_input_size or images.shape[-1]) if adapter.native_input_size else 1  # common 224/16 grid
+            target = (int(images.shape[-2] * shrink) // self.patch_size, int(images.shape[-1] * shrink) // self.patch_size)
+            if (grid_h, grid_w) != target:
+                spatial = torch.nn.functional.interpolate(spatial.float(), size=target, mode="bilinear", align_corners=False)
+            return [spatial.float()]
         if self.name == "morphem":
             patches = []
             for channel in range(3):

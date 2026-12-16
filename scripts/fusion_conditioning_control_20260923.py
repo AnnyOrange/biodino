@@ -90,7 +90,7 @@ def main() -> int:
     ap.add_argument("--datasets", default="conic-cell-count,livecell-cell-count")
     ap.add_argument("--task", choices=["regression", "classification"], default="regression")
     ap.add_argument("--out", type=Path,
-                    default=REPO / "outputs/00_reports/hs6_l5_fusion_conditioning_control_20260923")
+                    default=REPO / "outputs/00_reports/5tb_l_gram_capability_202609/hs6_l5_fusion_conditioning_control_20260923")
     ap.add_argument("--subsample-train", type=int, default=0,
                     help="cap train size (classification only, for cost); 0 = use all")
     args = ap.parse_args()

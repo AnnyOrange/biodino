@@ -19,11 +19,11 @@ ROOT = Path(__file__).resolve().parents[1]
 RUN_ROOT = ROOT / "outputs/01_training_runs"
 CONTROL_RUN = "HS6_L5_ck20007_control_gram_a7807_u488_gb64_4x3090qi_screen_20260911"
 OFFICIAL_RUN = "HS6_L5_ck20007_official_gram_a7807_u488_gb64_4x3090qi_screen_20260911"
-SPATIAL_ROOT = ROOT / "outputs/00_reports/hs6_l5_official_gram_spatial_u488_20260911"
+SPATIAL_ROOT = ROOT / "outputs/00_reports/5tb_l_gram_capability_202609/hs6_l5_official_gram_spatial_u488_20260911"
 RXRX_ROOT = ROOT / "outputs/02_eval_runs/hs6_l5_official_gram_u488_rxrx3_formal_20260911"
 CLASS_ROOT = ROOT / "outputs/02_eval_runs/hs6_l5_official_gram_u488_peak_tasks_20260911"
 CURVE_ROOT = ROOT / "outputs/02_eval_runs/hs6_l_5t_full_every_05m_3090qi_v2_fullregistry_20260908"
-OUTPUT_ROOT = ROOT / "outputs/00_reports/hs6_l5_official_gram_causal_screen_20260911"
+OUTPUT_ROOT = ROOT / "outputs/00_reports/5tb_l_gram_capability_202609/hs6_l5_official_gram_causal_screen_20260911"
 
 EXPECTED_CLASSIFICATION = (
     "retinamnist",

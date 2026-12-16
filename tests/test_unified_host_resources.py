@@ -27,6 +27,7 @@ class HostResourcesTests(unittest.TestCase):
     def test_queue_policy_reads_are_cached_and_refresh(self):
         from unittest.mock import patch
         import unified_paper_gpu_policy as policy
+        policy._CACHE.clear()
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / 'gpu_exclusions.json').write_text(json.dumps({'hosts': {'deepcad': {'gpus': [0]}}}))
@@ -41,12 +42,30 @@ class HostResourcesTests(unittest.TestCase):
                 self.assertFalse(policy.excluded('deepcad', 0))
                 self.assertTrue(policy.excluded('deepcad', 1))
 
+    def test_deepcad_scale_exception_is_limited_to_three_slots_and_four_models(self):
+        import unified_paper_gpu_policy as policy
+        allowed = {'model': 'biodino_1pb_seed1_ck4999'}
+        other = {'model': 'biodino_1tb_l'}
+        self.assertFalse(policy.excluded('deepcad', 0,
+                         slot='scale_seed_id31_deepcad_gpu0', job=allowed))
+        self.assertTrue(policy.excluded('deepcad', 0,
+                        slot='scale_seed_id31_deepcad_gpu0', job=other))
+        self.assertTrue(policy.excluded('deepcad', 1,
+                        slot='scale_seed_id31_deepcad_gpu0', job=allowed))
+        self.assertFalse(policy.excluded('deepcad', 0,
+                         slot='scale_seed_id31_deepcad_gpu0'))
+        self.assertTrue(policy.excluded('deepcad', 0, job=allowed))
+        self.assertTrue(policy.deepcad_scale_slot('deepcad', 0,
+                        'scale_seed_id31_deepcad_gpu0', allowed))
+        self.assertFalse(policy.deepcad_scale_slot('deepcad', 0,
+                         'scale_seed_id31_deepcad_gpu0', other))
+
     def test_future_growth_and_waiters(self):
         rows = {1: dict(entry='run_unified_paper_ctc.py', rss=16 * host.GIB),
                 2: dict(entry='run_unified_paper_global.py', rss=host.GIB)}
         fits, info = host.budget(256 * host.GIB, 150 * host.GIB, rows, {}, 3, 32 * host.GIB)
-        self.assertFalse(fits)  # 80 + 31 GiB unallocated peaks, plus new task.
-        self.assertEqual(info['pending_peak_gib'], 111)
+        self.assertFalse(fits)  # 44 + 31 GiB unallocated peaks, plus new task.
+        self.assertEqual(info['pending_peak_gib'], 75)
         fits, info = host.budget(256 * host.GIB, 150 * host.GIB, rows,
                                 {'2': {'status': 'waiting'}}, 3, 16 * host.GIB)
         self.assertTrue(fits)

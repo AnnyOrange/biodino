@@ -64,7 +64,7 @@ def main():
     ap.add_argument("--roles", default="E,M,L")
     ap.add_argument("--max-train", type=int, default=20000)
     ap.add_argument("--out", type=Path,
-                    default=REPO / "outputs/00_reports/hs6_l5_probe_regularisation_20260923")
+                    default=REPO / "outputs/00_reports/5tb_l_gram_capability_202609/hs6_l5_probe_regularisation_20260923")
     a = ap.parse_args(); a.out.mkdir(parents=True, exist_ok=True)
     rep = {}
     for ds in [d.strip() for d in a.datasets.split(",") if d.strip()]:

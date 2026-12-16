@@ -21,7 +21,7 @@ from matplotlib.patches import FancyArrowPatch, FancyBboxPatch, Rectangle
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "outputs/03_comparisons/splus_random_data_scaling_e15/CANONICAL_verified_table.csv"
-OUT = ROOT / "outputs/00_reports/scaling_law_storyboard_20260721"
+OUT = ROOT / "outputs/00_reports/scaling_law/archive/scaling_law_storyboard_20260721"
 
 MODELS = ["S+", "B", "L", "H+", "7B"]
 PARAMS_M = {"S+": 22, "B": 86, "L": 300, "H+": 840, "7B": 7000}

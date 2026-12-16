@@ -14,7 +14,7 @@ import numpy as np
 from audit_fig2_dataset_scales_fm14_20260924 import value
 
 ROOT=Path(__file__).resolve().parents[1]
-BASE=ROOT/'outputs/00_reports/v4_subset_scaling_fm14_search_20260924'
+BASE=ROOT/'outputs/00_reports/scaling_law/archive/v4_subset_search_20260924/v4_subset_scaling_fm14_search_20260924'
 FAMILIES=('classification','regression','retrieval','clustering','segmentation')
 
 def rows(p):return list(csv.DictReader(p.open()))

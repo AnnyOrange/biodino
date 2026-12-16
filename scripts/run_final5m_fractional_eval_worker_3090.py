@@ -72,7 +72,7 @@ def parse_args() -> argparse.Namespace:
         type=Path,
         default=Path(
             "/mnt/huawei_deepcad/dinov3/outputs/02_eval_runs/"
-            "final5m_l_s0_fractional_s0protocol_3090fleet_20260817"
+            "2026-08_scaling_scouts/final5m_l_s0_fractional_s0protocol_3090fleet_20260817"
         ),
     )
     parser.add_argument("--benchmark-root", type=Path, default=Path("/mnt/huawei_deepcad/benchmark"))

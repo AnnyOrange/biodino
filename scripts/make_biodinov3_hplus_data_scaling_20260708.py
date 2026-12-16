@@ -14,8 +14,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 ROOT = Path('.')
-OUT = Path('outputs/00_reports/20260708_taskwise_fm_figures_vertical_white')
-BENCH = Path('outputs/00_reports/benchmark_results_summary.csv')
+OUT = Path('outputs/00_reports/early_benchmarks_202606_07/20260708_taskwise_fm_figures_vertical_white')
+BENCH = Path('outputs/00_reports/early_benchmarks_202606_07/benchmark_results_summary.csv')
 PER_BEST = Path('outputs/03_comparisons/2026-7-1-test-overall/per_dataset_best.csv')
 MANIFEST = Path('outputs/03_comparisons/scaling_manifest_20260707/checkpoint_manifest.csv')
 

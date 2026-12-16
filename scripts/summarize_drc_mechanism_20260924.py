@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import numpy as np
 
-ROOT=Path('/mnt/huawei_deepcad/dinov3/outputs/00_reports/gram_replacement_design_20260924/stage_a/refined_controls')
+ROOT=Path('/mnt/huawei_deepcad/dinov3/outputs/00_reports/5tb_l_gram_capability_202609/gram_replacement_design_20260924/stage_a/refined_controls')
 
 
 def interval(x):

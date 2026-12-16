@@ -301,7 +301,7 @@ print(json.dumps(dict(captured=time.time(),host='5090-hxw-xzj',arms=arms)))
 '''.replace('PATHS', repr(dict(domain=ARMS['l20tb_domain']['remote'], complement=ARMS['l20tb_complement_bio5tb']['remote'],
             lw5='/home/xzj/storage/merged/cooldown_20261013/20tb_distill_cooldown_len4880_lw5')))
     value = json.loads(remote_python(HXW, code))
-    save(ROOT / 'outputs/00_reports/l20tb_domain_7b_baseline_20261018/overview_20261021/full_figure_training.json', value)
+    save(ROOT / 'outputs/00_reports/20tb_l_methods_202610/l20tb_domain_7b_baseline_20261018/overview_20261021/full_figure_training.json', value)
 
 
 def launch(host_filter=None):

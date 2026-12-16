@@ -1,0 +1,23 @@
+# Overlay only: merge into the actual 7B run's archived training config.
+# GenBio RGB CLS has 4608 dimensions (3 x 1536).
+external_distill:
+  enabled: true
+  mode: global_recovery
+  teacher_manifest: ???
+  teacher_name: genbio_pathfm
+  teachers: []
+  teacher_chunk_size: 2
+  global_readout: cls
+  cls_weight: 1.0
+  patchmean_weight: 0.0
+  patch_weight: 0.0
+  loss_weight: 1.0
+  ridge: 0.1
+  momentum: 0.98
+  warmup: 32
+  solve_every: 8
+  resume_origin_iteration: ???
+  start_update: ???
+  ramp_updates: 256
+joint_teacher:
+  enabled: false

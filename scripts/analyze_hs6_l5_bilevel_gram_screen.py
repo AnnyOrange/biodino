@@ -19,12 +19,12 @@ RUNS = {
     "anchor17079": "HS6_L5_ck20007_official_gram_a17079_u488_gb64_4x3090qi_anchor_ablation_20260911",
     "bilevel17079": "HS6_L5_ck20007_bilevel_gram_a17079_u488_gb64_4x3090qi_bilevel_20260911",
 }
-SPATIAL_ROOT = ROOT / "outputs/00_reports/hs6_l5_official_gram_spatial_u488_20260911"
+SPATIAL_ROOT = ROOT / "outputs/00_reports/5tb_l_gram_capability_202609/hs6_l5_official_gram_spatial_u488_20260911"
 RXRX_ROOT = ROOT / (
     "outputs/02_eval_runs/hs6_l5_gram_anchor17079_vs_bilevel_u488_rxrx3_formal_20260911"
 )
 DATA_ROOT = ROOT / "outputs/02_eval_inputs/formal_v3/rxrx3-core"
-OUTPUT_ROOT = ROOT / "outputs/00_reports/hs6_l5_bilevel_gram_screen_20260911"
+OUTPUT_ROOT = ROOT / "outputs/00_reports/5tb_l_gram_capability_202609/hs6_l5_bilevel_gram_screen_20260911"
 METRICS = ("true_minus_shifted", "true_minus_cross", "hit1", "mrr")
 RXRX_RECALL = {"recall_at_1": 1, "recall_at_5": 5, "recall_at_10": 10}
 BOOTSTRAP_SAMPLES = 50_000
