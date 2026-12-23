@@ -1,1 +1,0 @@
-* * * * * /data/xuzijing/eval_envs/hs6_protocol_v2/bin/python /data/xuzijing/hs6_hplus_20tb_fmid/repo/scripts/watch_hplus_fmid_lyx.py --once >>/data/xuzijing/hs6_hplus_20tb_fmid/repo/outputs/02_eval_runs/unified_paper/logs/watch.log 2>&1

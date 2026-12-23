@@ -212,7 +212,7 @@ class _EvalChAdaViT(nn.Module):
 
 def _peek_consolidated_checkpoint_key(path: Path) -> str | None:
     """Return which top-level key to use for init_model_from_checkpoint_for_evals, or None for a flat state dict."""
-    sd = torch.load(path, map_location="cpu", weights_only=False)
+    sd = torch.load(path, map_location="cpu", weights_only=False, mmap=True)
     if not isinstance(sd, dict):
         return None
     if "teacher" in sd:
@@ -394,7 +394,7 @@ def load_dinov3_backbone(
     ck = Path(checkpoint_path)
     if ck.is_file():
         try:
-            ckpt = torch.load(ck, map_location="cpu", weights_only=False)
+            ckpt = torch.load(ck, map_location="cpu", weights_only=False, mmap=True)
         except Exception:
             logger.exception("Failed to read checkpoint: %s", checkpoint_path)
             raise
@@ -426,9 +426,17 @@ def load_dinov3_backbone(
         consolidated_checkpoint_key=consolidated_key,
     )
 
-    model = model.to(device)
-    if freeze and str(getattr(cfg.student, "arch", "")) == "vit_7b":
-        model = model.to(dtype=torch.bfloat16)
+    # 2026-12-18 (user): 7B may be evaluated with fp32 weights, exactly like every
+    # other backbone (fp32 weights + the runner's bf16 autocast).  Selected per model
+    # registration: a train_config file name containing "evalfp32".
+    if (freeze and str(getattr(cfg.student, "arch", "")) == "vit_7b"
+            and "evalfp32" in Path(str(train_config_path)).name):
+        logger.warning("vit_7b frozen backbone kept in fp32 (evalfp32 config %s)", train_config_path)
+        model = model.to(device)
+    elif freeze and str(getattr(cfg.student, "arch", "")) == "vit_7b":
+        model = model.to(device=device, dtype=torch.bfloat16)
+    else:
+        model = model.to(device)
 
     model.eval()
     if freeze:
