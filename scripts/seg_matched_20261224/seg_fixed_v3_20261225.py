@@ -1,14 +1,14 @@
 """Round 3 (user decision 2026-12-25): one fixed recipe for all 12 models, no validation set.
 Last layer only, dense token grid (36/37/55), each model's own normalisation, official train -> official test, 5 seeds, E20.
-LR/WD per dataset = the best last-layer setting of BioPano in round 2 (dense grid, validation mIoU), applied unchanged to every model."""
+LR 1e-3, WD 1e-4 for every dataset and every model: the default of the earlier protocol, and the best 7-dataset mean of BioPano (last layer, dense grid) on the round-2 validation scores."""
 import argparse, json, shutil, sys, time
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import seg_matched_v2_fast as A
 import numpy as np, torch
 V = A.V; PROTO = 'seg-fixed-recipe-last-layer-dense-grid-v3-20261225'
-RECIPE = {'cellpose': (0.003, 0.0001), 'conic': (0.003, 0.0001), 'livecell': (0.003, 0.0001), 'monuseg': (0.001, 0.0001),
-          'multimodal_cellseg': (0.0001, 0.0001), 'pannuke': (0.01, 0.0001), 'tissuenet': (0.001, 0.0001)}
+LR, WD = 1e-3, 1e-4   # one recipe for every segmentation dataset and every model
+RECIPE = {ds: (LR, WD) for ds in V.DATA}
 TRAIN = {'cellpose': ['train', 'val'], 'conic': ['train', 'val'], 'monuseg': ['train']}   # these 'val' parts are slices of the official training set
 ALLP = V.parts
 class EncL(V.Encoder):
@@ -36,7 +36,7 @@ def run(a):
             for seed in range(5): res += A.evaluate(tp, np.arange(tp.n), A.train(pool, np.arange(pool.n), nc, mode, [('last', lr, wd)], seed), nc, out/f'test_cm_seed{seed}.npz')
             m = [100*x['mDice'] for x in res]
             sel = dict(protocol=PROTO, model=a.model, dataset=ds, train_parts=trp, test_part=r[1], grid=g, layers='last', lr=lr, wd=wd, epochs=V.EPOCHS, batch=V.BS,
-                       recipe_source='BioPano best last-layer LR/WD in round 2 (dense grid, validation mIoU); same for all models', test=res, n_train=pool.n, n_test=tp.n,
+                       recipe_source='LR 1e-3, WD 1e-4 for all datasets and all models', test=res, n_train=pool.n, n_test=tp.n,
                        mDice=[float(np.mean(m)), float(np.std(m, ddof=1))], extraction=ext, seconds=time.time()-t0)
             (out/'result.tmp').write_text(json.dumps(sel, indent=1)); (out/'result.tmp').replace(out/'result.json')
             print('RESULT', a.model, ds, r, lr, wd, sel['mDice'], pool.n, tp.n, f"{sel['seconds']:.0f}s", flush=True); del pool, tp; torch.cuda.empty_cache()
