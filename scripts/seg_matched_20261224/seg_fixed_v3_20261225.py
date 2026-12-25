@@ -27,6 +27,7 @@ def run(a):
         if not (d/'COMPLETE.json').exists():
             if enc is None: enc = EncL(a.model, a.checkpoint, a.config)
             V.parts = lambda _ds, need=need: tuple(need); d = A.extract(enc, a, ds, g); V.parts = ALLP
+        import gc; enc = None; gc.collect(); torch.cuda.empty_cache()   # free the backbone before training heads (32 GB cards)
         ext = json.loads((d/'COMPLETE.json').read_text())
         for r, out in zip(rot, outs):
             if (out/'result.json').exists(): continue
